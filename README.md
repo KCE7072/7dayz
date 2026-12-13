@@ -10,17 +10,17 @@ For repeatable browser QA, install Playwright (`npm install --no-save playwright
 
 ## Files and features
 
-- `index.html`: navigation, launch panel, draw selector, roadmap, community, treasury, and FAQ.
+- `index.html`: navigation, captain’s dispatch, draw selector, roadmap, community, treasury, and FAQ.
 - `styles.css`: responsivity, metallic gold and violet palette, art placement, and motion with reduced-motion support.
-- `app.js`: navigation and drawer, draw status, optional countdown, wallet state and safe link handling.
+- `app.js`: navigation and drawer, draw status, wallet state and safe link handling.
 - `config.js`: non-secret public settings. Internal paths are relative; there is no permanent production domain.
-- `assets/`: original galleon, captain, treasure chests, medallion, roadmap and community art, SVG favicon and locally bundled Lucide icons (license alongside). Cinzel, DM Sans and Pirata One are bundled locally with their SIL Open Font Licenses.
+- `assets/`: the owner-supplied Black Pearl hero image, captain, treasure chests, medallion, roadmap and community art, SVG favicon and locally bundled Lucide icons (license alongside). Cinzel, DM Sans and Pirata One are bundled locally with their SIL Open Font Licenses.
 - `render.yaml` and [DEPLOYMENT.md](DEPLOYMENT.md): existing Render and static ZIP paths.
 - [design-qa.md](design-qa.md): verification and limitations.
 
 ## Project inputs and live readiness
 
-`launchAt` is empty unless the project owner confirms a future ISO 8601 launch timestamp with an explicit offset. The visual plaque renders a launch announcement until then. Tuesday and Saturday are planned slots, not active draws or verified results. No participation requirements, winners, treasury transactions, staking returns, token supply or allocations are asserted by the app without verification.
+The homepage uses a Captain’s Dispatch with a link to official updates instead of a launch countdown. Tuesday and Saturday are planned slots, not active draws or verified results. No participation requirements, winners, treasury transactions, staking returns, token supply or allocations are asserted by the app without verification.
 
 Leave `raydiumUrl`, `tokenMint` and `treasuryAddress` blank until verified. Raydium links require a Raydium HTTPS URL. The treasury view links to the configured address on Solscan; it does not fetch or infer balances, transactions or payout history. The Telegram link is the official channel supplied by the owner. Other socials remain unavailable until official URLs exist.
 

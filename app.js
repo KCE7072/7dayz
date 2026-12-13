@@ -45,34 +45,9 @@
     });
   }
 
-  // A countdown requires a confirmed future time and an explicit UTC offset.
-  const rawLaunch = String(cfg.launchAt || "");
-  const launchTarget = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/.test(rawLaunch) ? Date.parse(rawLaunch) : NaN;
-  const launchTitle = $("launch-title");
-  const grids = document.querySelectorAll(".countdown-grid, .phone-countdown");
-  function countdown() {
-    const remaining = launchTarget - Date.now();
-    const pending = !Number.isFinite(remaining) || remaining <= 0;
-    grids.forEach(grid => { grid.hidden = pending; });
-    if (launchTitle) launchTitle.textContent = pending ? "LAUNCH ANNOUNCEMENT" : "TREASURE AWAITS";
-    const note = $("countdown-note");
-    if (note) note.textContent = pending ? "CHECK OFFICIAL ANNOUNCEMENTS FOR LAUNCH DETAILS" : new Date(launchTarget).toUTCString();
-    if (pending) return false;
-    const units = [86400000, 3600000, 60000, 1000];
-    let rest = remaining;
-    ["days", "hours", "minutes", "seconds"].forEach((id, index) => {
-      const value = String(Math.floor(rest / units[index])).padStart(2, "0");
-      rest %= units[index];
-      for (const name of [id, "phone-" + id]) if ($(name)) $(name).textContent = value;
-    });
-    return true;
-  }
-  if (countdown()) {
-    const timer = setInterval(() => { if (!countdown()) clearInterval(timer); }, 1000);
-  }
   const drawCopy = {
-    tuesday: { title: "Tuesday Treasure Draw", copy: "Tuesday is the planned midweek slot. Exact date, eligibility and results have not been confirmed." },
-    saturday: { title: "Saturday Treasure Draw", copy: "Saturday is the planned weekend slot. Exact date, eligibility and results have not been confirmed." }
+    tuesday: { title: "Tuesday Treasure Draw", copy: "The midweek chapter. Follow the official channel for draw announcements and results." },
+    saturday: { title: "Saturday Treasure Draw", copy: "The weekend chapter. Follow the official channel for draw announcements and results." }
   };
   document.querySelectorAll("[data-draw]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -103,14 +78,7 @@
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.removeAttribute("aria-disabled");
-      link.removeAttribute("data-pending");
-    } else {
-      link.setAttribute("aria-disabled", "true");
-      link.setAttribute("data-pending", "true");
-      link.addEventListener("click", (event) => {
-        event.preventDefault();
-        toast("The official Raydium market link has not been published yet. Follow the official Telegram for the verified link.");
-      });
+      link.hidden = false;
     }
   });
 
@@ -123,13 +91,8 @@
     treasuryLink.href = "https://solscan.io/account/" + encodeURIComponent(treasuryAddress);
     treasuryLink.target = "_blank";
     treasuryLink.rel = "noopener noreferrer";
-    treasuryLink.removeAttribute("aria-disabled");
+    treasuryLink.hidden = false;
     $("treasury-state").textContent = "PUBLIC TREASURY ADDRESS CONFIGURED";
-  } else if (treasuryLink) {
-    treasuryLink.addEventListener("click", (event) => {
-      event.preventDefault();
-      toast("The public development treasury address has not been published yet.");
-    });
   }
 
   // Phantom public-address connection only. No signatures or transactions are requested.
@@ -150,7 +113,7 @@
       button.setAttribute("aria-label", publicKey ? "Disconnect Phantom wallet" : "Connect Phantom wallet");
     }
     const status = $("treasury-state");
-    if (status && !treasuryAddress) status.textContent = publicKey ? "WALLET CONNECTED · TREASURY ADDRESS PENDING" : "PUBLIC TREASURY ADDRESS PENDING";
+    if (status && !treasuryAddress) status.textContent = publicKey ? "WALLET CONNECTED · NO TRANSACTION REQUESTED" : "ADDRESS-ONLY CONNECTION";
     refreshIcons();
   }
   async function connectWallet() {
