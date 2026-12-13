@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://7dayz.onrender.com/sitemap.xml
