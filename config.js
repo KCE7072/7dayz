@@ -1,9 +1,7 @@
 window.SEVENDAYZ_CONFIG = {
   projectName: "7DAYZ",
   symbol: "7DAYZ",
-  launchDate: "2026-12-18",
-  launchDateLabel: "Friday, 18 December 2026",
-  launchTimeLabel: "To be announced",
+  launchAt: "", // Set only an owner-confirmed ISO timestamp with explicit offset.
   telegramUrl: "https://t.me/SevenDaysOfficialAnnouncements",
   raydiumUrl: "",
   tokenMint: "",

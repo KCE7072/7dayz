@@ -92,7 +92,7 @@ img{max-width:100%;display:block}
 .phone-nav{display:flex;justify-content:space-between;align-items:center;padding:8px 1px;color:#f5c45d;font:700 10px var(--serif)}
 .phone-nav span{display:flex;align-items:center;gap:4px}
 .phone-nav svg{width:13px;height:13px}
-.phone-hero-art{height:112px;margin:4px -8px 0;background:linear-gradient(0deg,rgba(4,7,13,.1),rgba(4,7,13,.08)),url('https://images.pexels.com/photos/6074859/pexels-photo-6074859.jpeg?cs=srgb&dl=pexels-brendon-becker-862036-6074859.jpg&fm=jpg') 68% 45%/cover;border-block:1px solid rgba(235,183,86,.5)}
+.phone-hero-art{height:112px;margin:4px -8px 0;background:linear-gradient(0deg,rgba(4,7,13,.1),rgba(4,7,13,.08)),url('./assets/galleon.webp') 68% 45%/cover;border-block:1px solid rgba(235,183,86,.5)}
 .phone-crown{margin-top:-3px;color:#f6c75f}
 .phone-crown svg{width:24px;height:24px}
 .phone-title{font:900 30px/.95 var(--serif);letter-spacing:-.06em;color:#f3c35f;text-shadow:0 2px 0 #613509}
@@ -190,7 +190,7 @@ img{max-width:100%;display:block}
 .data-note{display:flex;align-items:center;gap:5px;margin:3px 0 0!important;color:#8f938e!important;font-size:6px!important;line-height:1.2!important}
 .data-note svg{width:11px;height:11px;color:#d7b56f;flex-shrink:0}
 .roadmap-card{grid-column:2;grid-row:3;padding:14px 15px 10px;background:#17110b}
-.roadmap-background{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,9,13,.68),rgba(8,9,13,.48)),url('https://images.pexels.com/photos/14436278/pexels-photo-14436278.jpeg?cs=srgb&dl=pexels-nietjuhart-14436278.jpg&fm=jpg') center/cover no-repeat;z-index:-1;opacity:.92}
+.roadmap-background{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,9,13,.68),rgba(8,9,13,.48)),url('./assets/map.webp') center/cover no-repeat;z-index:-1;opacity:.92}
 .roadmap-card .card-heading h2{font-size:clamp(16px,1.4vw,21px);margin:2px 0 0}
 .roadmap-track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:10px 0 0;text-align:center}
 .roadmap-line{position:absolute;left:11%;right:11%;top:19px;height:1px;background:linear-gradient(90deg,#e2a942,#e98ba9,#b66df0,#e1a34c);box-shadow:0 0 8px rgba(255,195,82,.5)}
@@ -451,3 +451,45 @@ img{max-width:100%;display:block}
 .reveal{opacity:0;transform:translateY(12px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
 .reveal.is-visible{opacity:1;transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+
+/* Reference-specific art plates: no external stock requests. */
+[hidden]{display:none!important}
+.captain-image{width:100%}
+.captain-image img{filter:none;object-position:70% center}
+.captain-image:after{background:linear-gradient(90deg,#070b11 1%,rgba(7,11,17,.9) 25%,transparent 68%)}
+.about-copy{position:relative;z-index:2}
+.staking-chest-image{width:100%;height:100%;top:0;right:0;object-fit:cover;object-position:70% center;filter:none;mask-image:linear-gradient(90deg,transparent 17%,#000 62%);z-index:0}
+.treasury-art,.community-art{inset:0;width:100%;height:100%;z-index:0}
+.treasury-art img,.community-art img{object-fit:cover;object-position:70% center;filter:none;mask-image:linear-gradient(90deg,transparent 15%,#000 70%)}
+.community-art:after{background:none}
+.treasury-copy,.community-copy,.staking-copy{position:relative;z-index:2}
+.token-medallion{display:block;object-fit:cover;background:#0b0a0b}
+.roadmap-line{height:0;border-top:2px dotted #e9b75e;background:none}
+.draw-cross svg,.plaque-skull svg{width:22px;height:22px;vertical-align:middle}
+.countdown-plaque:not(:has(.countdown-grid:not([hidden]))){min-height:0}
+.countdown-plaque:not(:has(.countdown-grid:not([hidden]))) .plaque-footnote{font-size:9px;margin:12px 0 3px}
+.card,.dashboard-footer,.faq-strip{animation:appear .45s var(--ease) both}
+@keyframes appear{from{transform:translateY(6px)}to{transform:translateY(0)}}
+:focus-visible{outline:2px solid #ffe09a;outline-offset:3px}
+@media(max-width:760px){
+ .hero-column{min-height:735px}
+ .hero-backdrop img{object-position:68% center}
+ .hero-description{font-size:14px}
+ .plaque-footnote{font-size:10px}
+ .mobile-nav.open a{min-height:44px}
+ .captain-image,.staking-chest-image,.treasury-art,.community-art{width:100%}
+ .about-card p,.join-row p,.staking-copy p,.draw-info p,.treasury-copy p,.community-copy p{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+@media(min-width: 1101px){.hero-backdrop img{object-fit:fill}.hero-shade{opacity:.64}}
+@media(max-width:760px){.hero-backdrop img{object-fit:cover}}
+.staking-status{top:auto;bottom:59px;left:14px;max-width:60%;font-size:9px!important;text-shadow:0 1px 5px #000}
+.staking-benefits>div{font-size:9px}
+.draw-info p,.join-row p,.token-data div,.token-data strong{font-size:9px}
+.roadmap-stop strong,.roadmap-stop small{font-size:9px}
+@media(max-width:760px){
+ .staking-status{top:auto;bottom:58px;left:14px}
+ .draw-info p,.join-row p{font-size:12px}
+ .mobile-menu-button{width:44px;height:44px}
+ .token-data div,.token-data strong{font-size:10px}
+}

@@ -45,70 +45,34 @@
     });
   }
 
-  // A date-only countdown is shown because the launch time has not been confirmed.
-  function parseLaunchDate() {
-    const raw = String(cfg.launchDate || "").trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
-    const [year, month, day] = raw.split("-").map(Number);
-    const target = new Date(year, month - 1, day, 0, 0, 0, 0);
-    return Number.isNaN(target.getTime()) ? null : target;
-  }
-
-  const launchTarget = parseLaunchDate();
+  // A countdown requires a confirmed future time and an explicit UTC offset.
+  const rawLaunch = String(cfg.launchAt || "");
+  const launchTarget = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/.test(rawLaunch) ? Date.parse(rawLaunch) : NaN;
+  const launchTitle = $("launch-title");
+  const grids = document.querySelectorAll(".countdown-grid, .phone-countdown");
   function countdown() {
+    const remaining = launchTarget - Date.now();
+    const pending = !Number.isFinite(remaining) || remaining <= 0;
+    grids.forEach(grid => { grid.hidden = pending; });
+    if (launchTitle) launchTitle.textContent = pending ? "LAUNCH ANNOUNCEMENT" : "TREASURE AWAITS";
     const note = $("countdown-note");
-    if (!launchTarget) {
-      ["days", "hours", "minutes", "seconds", "phone-days", "phone-hours", "phone-minutes", "phone-seconds"]
-        .forEach((id) => { if ($(id)) $(id).textContent = "—"; });
-      if (note) note.textContent = "LAUNCH DATE TO BE CONFIRMED";
-      return;
-    }
-    const distance = launchTarget.getTime() - Date.now();
-    const remaining = Math.max(0, distance);
-    const values = [
-      Math.floor(remaining / 86400000),
-      Math.floor((remaining % 86400000) / 3600000),
-      Math.floor((remaining % 3600000) / 60000),
-      Math.floor((remaining % 60000) / 1000)
-    ];
-    const ids = ["days", "hours", "minutes", "seconds"];
-    const phoneIds = ["phone-days", "phone-hours", "phone-minutes", "phone-seconds"];
-    values.forEach((value, index) => {
-      const formatted = String(value).padStart(2, "0");
-      if ($(ids[index])) $(ids[index]).textContent = formatted;
-      if ($(phoneIds[index])) $(phoneIds[index]).textContent = formatted;
+    if (note) note.textContent = pending ? "CHECK OFFICIAL ANNOUNCEMENTS FOR LAUNCH DETAILS" : new Date(launchTarget).toUTCString();
+    if (pending) return false;
+    const units = [86400000, 3600000, 60000, 1000];
+    let rest = remaining;
+    ["days", "hours", "minutes", "seconds"].forEach((id, index) => {
+      const value = String(Math.floor(rest / units[index])).padStart(2, "0");
+      rest %= units[index];
+      for (const name of [id, "phone-" + id]) if ($(name)) $(name).textContent = value;
     });
-    if (distance <= 0) {
-      if ($("launch-title")) $("launch-title").textContent = "LAUNCH DAY";
-      if (note) note.textContent = "LAUNCH DATE REACHED · CHECK OFFICIAL ANNOUNCEMENTS";
-    } else if (note) {
-      note.textContent = "DATE COUNTDOWN · EXACT LAUNCH TIME TBA";
-    }
+    return true;
   }
-  countdown();
-  window.setInterval(countdown, 1000);
-
-  // Upcoming draw dates are informational; no draw is represented as live.
-  function nextWeekday(day) {
-    const now = new Date();
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const offset = (day - date.getDay() + 7) % 7 || 7;
-    date.setDate(date.getDate() + offset);
-    return date;
-  }
-  function formatDrawDate(day) {
-    const date = nextWeekday(day);
-    return new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric" }).format(date);
+  if (countdown()) {
+    const timer = setInterval(() => { if (!countdown()) clearInterval(timer); }, 1000);
   }
   const drawCopy = {
-    tuesday: {
-      title: "Tuesday Treasure Draw",
-      copy: "The midweek treasure draw is planned for " + formatDrawDate(2) + ". Official time, eligibility snapshot and selection rules are pending publication."
-    },
-    saturday: {
-      title: "Saturday Treasure Draw",
-      copy: "The weekend treasure draw is planned for " + formatDrawDate(6) + ". Official time, eligibility snapshot and selection rules are pending publication."
-    }
+    tuesday: { title: "Tuesday Treasure Draw", copy: "Tuesday is the planned midweek slot. Exact date, eligibility and results have not been confirmed." },
+    saturday: { title: "Saturday Treasure Draw", copy: "Saturday is the planned weekend slot. Exact date, eligibility and results have not been confirmed." }
   };
   document.querySelectorAll("[data-draw]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -127,7 +91,12 @@
   });
 
   // Raydium actions remain visually present but cannot misdirect users to an unverified market.
-  const raydiumUrl = String(cfg.raydiumUrl || "").trim();
+  const raydiumUrl = (() => {
+    try {
+      const url = new URL(cfg.raydiumUrl);
+      return url.protocol === "https:" && ["raydium.io", "www.raydium.io"].includes(url.hostname) && !url.username && !url.password ? url.href : "";
+    } catch { return ""; }
+  })();
   document.querySelectorAll(".raydium-link").forEach((link) => {
     if (raydiumUrl) {
       link.href = raydiumUrl;
@@ -146,7 +115,8 @@
   });
 
   // Treasury explorer link only activates when a public treasury address is configured.
-  const treasuryAddress = String(cfg.treasuryAddress || "").trim();
+  const rawTreasury = String(cfg.treasuryAddress || "").trim();
+  const treasuryAddress = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(rawTreasury) ? rawTreasury : "";
   const treasuryLink = document.querySelector(".explorer-link");
   if (treasuryAddress && treasuryLink) {
     if ($("treasury-state")) $("treasury-state").textContent = "PUBLIC TREASURY ADDRESS CONFIGURED";
@@ -174,18 +144,19 @@
   function renderWallet() {
     const button = $("wallet-connect");
     if (button) {
-      button.innerHTML = publicKey ? '<i data-lucide="wallet"></i> ' + shortAddress(publicKey) + ' · Disconnect' : '<i data-lucide="wallet"></i> Connect Phantom';
+      const icon = document.createElement("i");
+      icon.setAttribute("data-lucide", "wallet");
+      button.replaceChildren(icon, document.createTextNode(publicKey ? " " + shortAddress(publicKey) + " · Disconnect" : " Connect Phantom"));
       button.setAttribute("aria-label", publicKey ? "Disconnect Phantom wallet" : "Connect Phantom wallet");
     }
     const status = $("treasury-state");
-    if (status && publicKey && !treasuryAddress) status.textContent = "WALLET CONNECTED · TREASURY ADDRESS PENDING";
+    if (status && !treasuryAddress) status.textContent = publicKey ? "WALLET CONNECTED · TREASURY ADDRESS PENDING" : "PUBLIC TREASURY ADDRESS PENDING";
     refreshIcons();
   }
   async function connectWallet() {
     provider = findPhantom();
     if (!provider) {
       toast("Phantom was not detected. Open this page in Phantom or install the wallet.");
-      window.open("https://phantom.app/", "_blank", "noopener,noreferrer");
       return;
     }
     try {
@@ -211,6 +182,10 @@
       publicKey = key ? key.toString() : (provider.publicKey ? provider.publicKey.toString() : "");
       renderWallet();
     });
+    provider.on("accountChanged", (key) => {
+      publicKey = key ? key.toString() : null;
+      renderWallet();
+    });
     provider.on("disconnect", () => {
       publicKey = null;
       renderWallet();
@@ -230,7 +205,7 @@
 
   // Reveal cards gently as the right-hand dashboard scrolls.
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const root = document.querySelector(".dashboard-column");
+    const root = window.matchMedia("(min-width: 1101px)").matches ? document.querySelector(".dashboard-column") : null;
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -239,9 +214,6 @@
         }
       });
     }, { root, threshold: 0.08 });
-    document.querySelectorAll(".card, .dashboard-footer, .faq-strip").forEach((element) => {
-      element.classList.add("reveal");
-      observer.observe(element);
-    });
+    document.querySelectorAll(".card, .dashboard-footer, .faq-strip").forEach((element) => observer.observe(element));
   }
 })();

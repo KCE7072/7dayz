@@ -1,40 +1,10 @@
-# 7DAYZ Design QA
+# Visual and functional QA
 
-## Source visual
-- User-supplied 1536 × 1024 7DAYZ composite website reference.
-- Source file in the build conversation: `321571.png`.
+The supplied 1536 × 1024 composition was compared with a rendered Chromium desktop view and a 390px phone-width rendering. The existing 53/47 split, hero copy over the galleon, lower launch plaque, inset phone and right-side panel order are retained. On phones the inset mockup is removed and the live website becomes a readable stacked layout.
 
-## Implemented composition
-- Desktop: split-screen hero (left) plus two-column bento dashboard (right).
-- Hero: cinematic pirate galleon background, gold crown wordmark, HOLD · WIN · REPEAT, feature trio, launch and join actions, countdown plaque and nested phone preview.
-- Dashboard: About/captain portrait, three-step join card, Tuesday/Saturday draw card, purple Stake & Earn chest, tokenomics medallion, roadmap map, treasury chest, community ship, footer and FAQ/risk section.
-- Mobile: single-column stacked experience, mobile navigation drawer, responsive phone/hero composition and full-width cards.
-
-## Asset treatment
-- Main ship artwork: Brendon Becker's Pexels pirate-ship photograph, darkened and cropped to the hero's portrait panel.
-- Supporting captain, chest, medallion, map and ship imagery: cropped and optimized from the supplied reference image so the same visual language is preserved.
-- Editable text, buttons, navigation and data remain HTML rather than being flattened into a screenshot.
-
-## Functional checks implemented in code
-- Mobile navigation open/close.
-- Tuesday/Saturday selection updates the draw information.
-- Countdown updates from the date in `config.js`; exact time remains TBA.
-- Raydium CTA only opens a URL when configured.
-- Treasury Explorer CTA only opens a public address when configured.
-- Phantom connects/disconnects a public address only; no signature or transaction request.
-- FAQ uses native accessible disclosure elements.
-- Reduced-motion preference is respected.
-
-## Current verification status
-
-final result: blocked
-
-Reason: this document records implementation and code-level review. A rendered browser screenshot and end-to-end desktop/mobile browser interaction test have not yet been completed in this environment. Do not represent visual QA as passed until a browser capture of the rendered site has been compared with the source image and the primary interactions have been exercised.
-
-## Remaining visual QA checks
-- Compare at 1536 × 1024 against the source image.
-- Compare at 390 × 844 and 360 × 800.
-- Verify no horizontal overflow at 360, 375, 390, 414 and 430 CSS pixels.
-- Verify the desktop split ratio and phone overlay do not obscure the countdown or content.
-- Verify icon CDN loads in production and no missing icon placeholders remain.
-- Check the full right-hand dashboard scroll and the FAQ section.
+- Replaced mismatched stock art with seven independently served WebP plates in a consistent gold, indigo and violet palette.
+- Removed an inaccurate local-midnight countdown; the plaque is an announcement until a verified offset-bearing time is configured.
+- Removed external font/icon requests after a font fetch failed in QA. The production bundle serves fonts, icons and artwork locally.
+- Repositioned staking highlights at the foot of the card to clear the descriptive copy. Verified public-address connect/disconnect and fallback states with a simulated Phantom provider, not an actual wallet.
+- The browser suite covers 360, 375, 390, 414, 430, 1280, 1440, 1536 and 1920px: no page-level horizontal overflow, hero art and local icons, draw selection, FAQ, address-only wallet states, and pending launch/market behavior. It checks the mobile menu on phone widths and captures 390 and 1536px.
+- Visual differences from the reference are intentional where it displayed unverified tokenomics, draw eligibility, live rewards, or a time-sensitive countdown. Screens do not claim those are live. Verified custody and prize operations are not included.
