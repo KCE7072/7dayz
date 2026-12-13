@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07090e">
-  <meta name="description" content="7DAYZ — Hold. Win. Repeat. A pirate-inspired Solana community. Meet the crew and follow the captain’s dispatches.">
+  <meta name="theme-color" content="#25110c">
+  <meta name="description" content="7DAYZ is a pirate-inspired Solana community. Meet the crew, explore the draws and follow official updates.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="7DAYZ™ — Hold · Win · Repeat">
-  <meta property="og:description" content="Join the 7DAYZ crew. Two treasure draws every week. One pirate crew.">
+  <meta property="og:description" content="Meet the 7DAYZ crew, explore the planned draws and get official news from the source.">
   <meta property="og:image" content="./assets/crew-galleon.webp">
   <meta name="twitter:card" content="summary_large_image">
   <title>7DAYZ™ — Hold · Win · Repeat</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/fonts.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="signal-fire.css">
   <script src="config.js"></script>
   <script src="./assets/vendor/lucide.min.js" defer></script>
   <script src="app.js" defer></script>
@@ -21,61 +22,53 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="site-shell">
-    <aside class="hero-column" id="home">
-      <div class="hero-backdrop" aria-hidden="true">
-        <img src="./assets/crew-galleon.webp" width="828" height="895" alt="" fetchpriority="high">
-      </div>
-      <div class="hero-shade" aria-hidden="true"></div>
-
-      <header class="site-header">
-        <a class="brand" href="#home" aria-label="7DAYZ home">
-          <span class="brand-crown"><i data-lucide="crown"></i></span>
-          <span class="brand-name">7DAYZ<sup>™</sup></span>
-        </a>
-        <nav class="desktop-nav" aria-label="Main navigation">
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#join">How to Join</a>
-          <a href="#draws">Draws</a>
-          <a href="#tokenomics">Tokenomics</a>
-          <a href="#staking">The Next Chapter</a>
-          <a href="#roadmap">Roadmap</a>
-        </nav>
-        <a class="crew-button" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">
-          Join the Crew <i data-lucide="swords"></i>
-        </a>
+    <header class="signal-header" id="home">
+      <a class="signal-brand" href="#home" aria-label="7DAYZ home">
+        <svg class="signal-compass" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="14"/><path d="M20 1v38M1 20h38M10 10l20 20m0-20L10 30" opacity=".55"/>
+          <path d="M20 5l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/><circle cx="20" cy="20" r="3" fill="currentColor"/>
+        </svg>
+        <strong>7DAYZ<sup>™</sup></strong>
+      </a>
+      <nav class="signal-nav" aria-label="Main navigation">
+        <a href="#about">The Crew</a><a href="#draws">Treasure Draws</a><a href="#roadmap">Roadmap</a>
+      </nav>
+      <div class="signal-header-actions">
+        <a class="signal-telegram" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Telegram <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
         <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
-          <i data-lucide="menu"></i>
+          <i data-lucide="menu" aria-hidden="true"></i>
         </button>
-      </header>
-
+      </div>
       <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
         <a href="#home">Home</a><a href="#about">About</a><a href="#join">How to Join</a>
         <a href="#draws">Draws</a><a href="#tokenomics">Tokenomics</a><a href="#staking">The Next Chapter</a><a href="#roadmap">Roadmap</a>
         <a href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Join the Crew ↗</a>
       </nav>
+    </header>
 
-      <div class="hero-content">
-        <div class="hero-kicker"><i data-lucide="anchor"></i> THE 7DAYZ CREW <span></span> SOLANA</div>
-        <h1 class="hero-wordmark">7DAYZ<sup>™</sup></h1>
-        <p class="hero-tagline"><strong>THE TREASURE IS THE VOYAGE</strong></p>
-        <p class="hero-description">A pirate crew on Solana. Step aboard for the stories, the treasure hunts, and the news that shapes the voyage.</p>
-        <div class="hero-actions">
-          <a class="button button-gold" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Join the Crew <i data-lucide="arrow-up-right"></i></a>
-          <a class="button button-outline" href="#about">Explore 7DAYZ <i data-lucide="compass"></i></a>
+    <section class="signal-hero" aria-labelledby="signal-title">
+      <div class="signal-art" aria-hidden="true">
+        <img src="./assets/crew-galleon.webp" width="828" height="895" alt="" fetchpriority="high">
+      </div>
+      <div class="signal-panels" aria-hidden="true"></div>
+      <div class="signal-marker" aria-hidden="true"><i data-lucide="compass"></i></div>
+      <div class="signal-copy">
+        <p class="signal-kicker">The signal is up</p>
+        <h1 id="signal-title">Follow the<br>black flag.</h1>
+        <p class="signal-description">Find the crew, explore the draws and get official news straight from the source.</p>
+        <div class="signal-actions">
+          <a class="signal-primary" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Join the Crew <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+          <a class="signal-secondary" href="#about">Explore 7DAYZ <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg></a>
         </div>
       </div>
-
-      <section class="captain-dispatch" id="launch" aria-labelledby="dispatch-title">
-        <span class="dispatch-icon" aria-hidden="true"><i data-lucide="compass"></i></span>
-        <div class="dispatch-copy">
-          <span class="dispatch-kicker">THE CAPTAIN’S DISPATCH</span>
-          <h2 id="dispatch-title">First word goes to the crew.</h2>
-          <p>Follow the official channel for launch news and what’s next on the map.</p>
-        </div>
-        <a class="dispatch-link" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Stay tuned <i data-lucide="arrow-up-right"></i></a>
-      </section>
-    </aside>
+      <span class="signal-edge" aria-hidden="true">Black flag / Red sky</span>
+      <div class="signal-aside"><strong>The signal station</strong><span>Official news lives on Telegram.</span></div>
+    </section>
+    <nav class="signal-dock" aria-label="Explore 7DAYZ">
+      <a href="#about"><small aria-hidden="true">01</small><span><strong>The Crew</strong><span>Get to know 7DAYZ</span></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      <a href="#draws"><small aria-hidden="true">02</small><span><strong>Treasure Draws</strong><span>Explore the draws</span></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      <a href="#roadmap"><small aria-hidden="true">03</small><span><strong>Roadmap</strong><span>See the course ahead</span></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+    </nav>
 
     <main class="dashboard-column" id="main">
       <div class="dashboard-grid">

@@ -1,6 +1,6 @@
 # 7DAYZ™
 
-A cinematic Solana community site built around a supplied pirate-themed visual reference. The desktop hero and compact editorial grid become a single-column experience on phones. Text, controls and links are real HTML; the illustrations are individual optimized WebP files, not a screenshot of the website.
+A cinematic Solana community site built around a supplied pirate-themed visual reference. The full-width Signal Fire hero leads into the existing editorial grid, which stacks into one column on phones. Text, controls and links are real HTML; the illustrations are individual optimized WebP files, not a screenshot of the website.
 
 ## Run locally
 
@@ -10,8 +10,9 @@ For repeatable browser QA, install Playwright (`npm install --no-save playwright
 
 ## Files and features
 
-- `index.html`: navigation, captain’s dispatch, draw selector, roadmap, community, treasury, and FAQ.
-- `styles.css`: responsivity, metallic gold and violet palette, art placement, and motion with reduced-motion support.
+- `index.html`: navigation, the Signal Fire hero and quick links, draw selector, roadmap, community, treasury, and FAQ.
+- `styles.css`: editorial grid, metallic gold and violet palette, artwork, and reduced-motion support.
+- `signal-fire.css`: front-page triptych, responsive typography, navigation, and quick links.
 - `app.js`: navigation and drawer, draw status, wallet state and safe link handling.
 - `config.js`: non-secret public settings. Internal paths are relative; there is no permanent production domain.
 - `assets/`: the owner-supplied Black Pearl hero image, captain, treasure chests, medallion, roadmap and community art, SVG favicon and locally bundled Lucide icons (license alongside). Cinzel, DM Sans and Pirata One are bundled locally with their SIL Open Font Licenses.
@@ -20,7 +21,7 @@ For repeatable browser QA, install Playwright (`npm install --no-save playwright
 
 ## Project inputs and live readiness
 
-The homepage uses a Captain’s Dispatch with a link to official updates instead of a launch countdown. Tuesday and Saturday are planned slots, not active draws or verified results. No participation requirements, winners, treasury transactions, staking returns, token supply or allocations are asserted by the app without verification.
+The homepage links directly to the official Telegram channel and has no launch countdown or announcement box. Tuesday and Saturday are planned slots, not active draws or verified results. No participation requirements, winners, treasury transactions, staking returns, token supply or allocations are asserted by the app without verification.
 
 Leave `raydiumUrl`, `tokenMint` and `treasuryAddress` blank until verified. Raydium links require a Raydium HTTPS URL. The treasury view links to the configured address on Solscan; it does not fetch or infer balances, transactions or payout history. The Telegram link is the official channel supplied by the owner. Other socials remain unavailable until official URLs exist.
 

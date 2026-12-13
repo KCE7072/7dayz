@@ -166,9 +166,8 @@
     });
   });
 
-  // Reveal cards gently as the right-hand dashboard scrolls.
+  // Reveal cards gently as the page scrolls.
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const root = window.matchMedia("(min-width: 1101px)").matches ? document.querySelector(".dashboard-column") : null;
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -176,7 +175,7 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { root, threshold: 0.08 });
+    }, { threshold: 0.08 });
     document.querySelectorAll(".card, .dashboard-footer, .faq-strip").forEach((element) => observer.observe(element));
   }
 })();

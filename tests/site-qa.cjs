@@ -18,15 +18,31 @@ const target = process.env.SITE_URL || 'http://127.0.0.1:4173/';
       await page.locator('h1').waitFor();
       const size = await page.evaluate(()=>({viewport: innerWidth,body:document.documentElement.scrollWidth}));
       assert.equal(size.body,size.viewport,'page overflow at '+width);
-      assert.equal(await page.locator('.hero-backdrop img').evaluate(el=>el.complete && el.naturalWidth>0),true);
-      assert.equal(await page.locator('.hero-kicker svg').count(),1);
+      assert.equal(await page.locator('.signal-art img').evaluate(el=>el.complete && el.naturalWidth>0),true);
+      assert.equal(await page.locator('.signal-marker svg').count(),1);
+      await page.evaluate(()=>document.fonts.ready);
+      const hero = await page.evaluate(() => {
+        const art=document.querySelector('.signal-art').getBoundingClientRect();
+        const title=document.querySelector('#signal-title');
+        const text=document.createRange(); text.selectNodeContents(title);
+        const r=text.getBoundingClientRect();
+        const buttons=document.querySelector('.signal-actions').getBoundingClientRect();
+        return {overlays:r.left<art.right && r.right>art.left && r.top<art.bottom && r.bottom>art.top,
+          fits:r.left>=0 && r.right<=innerWidth, buttons:buttons.bottom<=innerHeight, font:document.fonts.check('80px "Pirata One"')};
+      });
+      assert.deepEqual(hero,{overlays:true,fits:true,buttons:true,font:true},'Signal Fire above-the-fold layout at '+width);
+      for(const [selector, anchor] of [['.signal-secondary','#about'],['.signal-dock a:nth-child(2)','#draws'],['.signal-dock a:nth-child(3)','#roadmap']]) {
+        await page.locator(selector).click();
+        assert.equal(new URL(page.url()).hash,anchor);
+        assert.equal(await page.locator(anchor).evaluate(el=>el.getBoundingClientRect().bottom>0 && el.getBoundingClientRect().top<innerHeight),true);
+      }
       if (width<=430) {
         await page.locator('#mobile-menu-button').click(); assert.equal(await page.locator('#mobile-menu-button').getAttribute('aria-expanded'),'true');
         await page.locator('#mobile-nav').getByText('Draws',{exact:true}).click(); assert.equal(await page.locator('#mobile-menu-button').getAttribute('aria-expanded'),'false');
       }
       if (width===1536 || width===390) {
         await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector('.dashboard-column').scrollTo(0,0);});
-        if(process.env.QA_SCREENSHOTS) await page.screenshot({path:process.env.QA_SCREENSHOTS+'/'+width+'.png'});
+        if(process.env.QA_SCREENSHOTS) { await page.setViewportSize({width:width===1536?1440:390,height:width===1536?768:710}); await page.screenshot({path:process.env.QA_SCREENSHOTS+'/'+width+'.png'}); }
       }
       await page.getByRole('button',{name:/SATURDAY/}).click();
       assert.equal(await page.locator('#draw-info-title').innerText(),'Saturday Treasure Draw');
@@ -36,12 +52,13 @@ const target = process.env.SITE_URL || 'http://127.0.0.1:4173/';
       await page.locator('#wallet-connect').click(); await page.getByRole('button',{name:'Connect Phantom wallet'}).waitFor();
       assert.match(await page.locator('#treasury-state').innerText(),/ADDRESS-ONLY CONNECTION/);
       assert.equal(await page.locator('.countdown-grid').count(),0);
-      assert.match(await page.locator('.hero-backdrop img').getAttribute('src'),/crew-galleon/);
-      assert.match(await page.locator('.captain-dispatch h2').innerText(),/First word goes to the crew/);
-      assert.match(await page.locator('.dispatch-link').getAttribute('href'),/t.me\/SevenDaysOfficialAnnouncements/);
+      assert.match(await page.locator('.signal-art img').getAttribute('src'),/crew-galleon/);
+      assert.match(await page.locator('#signal-title').innerText(),/Follow the\s+black flag\./);
+      assert.equal(await page.locator('.captain-dispatch, #launch').count(),0);
+      assert.match(await page.locator('.signal-primary').getAttribute('href'),/t.me\/SevenDaysOfficialAnnouncements/);
       assert.equal(await page.locator('.raydium-link').first().isVisible(),false);
       assert.deepEqual(errors.filter(e=>!/fonts.googleapis|fonts.gstatic|ERR_CERT_AUTHORITY_INVALID/.test(e)),[]);
-      console.log(width+'px: layout, tabs, FAQ, simulated address-only Phantom, safe pending states PASS');
+      console.log(width+'px: layout, tabs, FAQ, simulated address-only Phantom, safe unconfigured states PASS');
       await page.close();
     }
   } finally {await browser.close();}
