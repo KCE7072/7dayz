@@ -1,60 +1,166 @@
-# 7DAYZ™ — The Pearl Is Calling
+# 7DAYZ™ — Hold · Win · Repeat
 
-A premium, responsive pirate-cinematic website for the 7DAYZ Solana community project.
+A bespoke, responsive pirate-themed community website for the 7DAYZ Solana project. The visual system follows the supplied 7DAYZ reference: a cinematic Black Pearl hero, metallic-gold wordmark, antique treasure framing, purple Stake & Earn panel, and a compact two-column treasure dashboard.
 
-## Project overview
-7DAYZ is presented as a Solana community token with a planned Tuesday and Saturday treasure-draw concept. This repository contains the public brand, project-information and community website. It is a static frontend and does not itself launch a token, execute a draw, hold treasury funds or operate a staking contract.
+## What the website is
 
-## Design direction
-- Bespoke dark maritime editorial experience.
-- Deep ink, charcoal and sea-glass surfaces with antique gold and warm parchment typography.
-- Cinzel display typography paired with Manrope / DM Sans body text.
-- Custom crest, nautical dividers, ship illustration, coin seal and editorial layout.
+This repository contains the public-facing static frontend for 7DAYZ. It communicates the project's community concept, planned Tuesday/Saturday treasure draws, launch information, tokenomics publication status, treasury transparency requirements, roadmap, future staking status, Phantom public-wallet connection, official Telegram community and risk disclosures.
+
+The site is **not** a token-launcher, draw engine, staking contract, treasury custodian or prize-payment backend.
+
+## Design and page structure
+
+The desktop experience uses a split composition:
+- Left cinematic hero panel with Black Pearl artwork, 7DAYZ wordmark, HOLD · WIN · REPEAT banner, participation highlights, Raydium CTA, launch countdown and a responsive phone preview.
+- Right bento dashboard containing About, How to Join, Tuesday/Saturday Treasure Draws, Stake & Earn, Tokenomics, Roadmap, Treasury & Transparency, Community and footer navigation.
+- An FAQ and risk-disclosure area follows the dashboard.
+
+At tablet and mobile breakpoints, the layout becomes a single scrolling page with a compact navigation drawer and stacked content cards.
+
+## Main features
+
+- Domain-neutral static site. No custom production domain is hardcoded.
+- Cinematic generated galleon hero artwork and reference-derived supporting illustrations.
 - Responsive desktop, tablet and mobile layouts.
-- Reduced-motion support.
+- Live date countdown based on the configured launch date; launch time remains explicitly TBA.
+- Interactive Tuesday/Saturday draw selector.
+- Upcoming draw-date labels.
+- Phantom public-address connection/disconnection; no signatures or transactions requested.
+- Raydium CTA activation only after a verified market URL is configured.
+- Treasury Explorer CTA activation only after a public treasury address is configured.
+- Stake & Earn clearly marked Coming Soon.
+- Tokenomics values remain pending until official values are confirmed.
+- Reduced-motion support, keyboard-accessible controls and semantic page structure.
+- Official Telegram link: https://t.me/SevenDaysOfficialAnnouncements
 
-## Website sections
-- Cinematic hero and brand introduction.
-- Launch date countdown (date-only; exact launch time remains TBA).
-- Project story and community charter.
-- How to join / $10 minimum holding plan.
-- Tuesday and Saturday draw schedule.
-- Token and treasury information ledger.
-- Treasury policy disclosure.
-- Stake & Earn coming-soon section.
-- Roadmap.
-- Phantom public-wallet connection.
-- FAQ, community links and risk disclosures.
+## Project structure
+
+```text
+.
+├── index.html
+├── styles.css
+├── app.js
+├── config.js
+├── 404.html
+├── render.yaml
+├── _headers
+├── _redirects
+├── robots.txt
+├── README.md
+├── DEPLOYMENT.md
+├── LAUNCH-CHECKLIST.md
+├── design-qa.md
+└── assets/
+    └── favicon.svg
+```
 
 ## Technology
-HTML5, CSS3 and vanilla JavaScript. No build step or package installation is required. Phantom provider detection connects a public wallet address only. Token mint, Raydium market and treasury links are config-driven.
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Lucide icon library (loaded from its public CDN)
+- Google Fonts (Cinzel, DM Sans and Pirata One)
+- WebP artwork for efficient image delivery
+
+No build step or package manager is required. This is a static website.
+
+## Local development
+
+From the repository root:
+
+```bash
+python3 -m http.server 8080
+```
+
+Open `http://localhost:8080`.
+
+For a production-style static preview, serve the repository root with any static HTTP server. Keep relative paths intact.
 
 ## Configuration
-Edit config.js only when official project information is confirmed:
-- launchDate: confirmed launch date in YYYY-MM-DD format.
-- launchDateLabel: human-readable launch date.
-- launchTimeLabel: confirmed time and timezone, if announced.
-- telegramUrl: official announcement channel.
-- raydiumUrl: verified Raydium market / pool URL.
-- tokenMint: verified Solana token mint address.
-- treasuryAddress: public development treasury wallet.
-- drawTimezone: official draw timezone.
 
-Pending values are intentionally left blank. Do not invent supply, allocations, market cap, APY, treasury balances, winners, audits, draw results or transaction proofs.
+All launch and on-chain links are centralized in `config.js`.
 
-## Local preview
-Open index.html directly or run python -m http.server 8080 from the repository root.
+```js
+window.SEVENDAYZ_CONFIG = {
+  projectName: "7DAYZ",
+  symbol: "7DAYZ",
+  launchDate: "2026-12-18",
+  launchDateLabel: "Friday, 18 December 2026",
+  launchTimeLabel: "To be announced",
+  telegramUrl: "https://t.me/SevenDaysOfficialAnnouncements",
+  raydiumUrl: "",
+  tokenMint: "",
+  treasuryAddress: "",
+  drawTimezone: "To be announced"
+};
+```
 
-## Render deployment
-The existing Render Static Site is connected to this repository's main branch with automatic deploys enabled. A push to main triggers a deployment. The build command is a no-op and the publish directory is the repository root.
+Only fill in `raydiumUrl`, `tokenMint` and `treasuryAddress` after the project owner supplies and verifies the official values. The Raydium and Treasury CTAs remain safe pending states when their values are blank.
 
-## Custom domain / StaticHost
-Download the repository ZIP, extract it, and upload the contents of the repository root to the host's public web root. Confirm index.html is directly inside that directory and enable HTTPS. No custom domain is hardcoded. Add a canonical URL and sitemap only after the final domain is known.
+The launch date in the current config is the planned date recorded in the existing project configuration. Confirm the date and timezone with the project owner before treating it as final. The exact launch time is not configured.
 
-## Security and product boundaries
-- Wallet connection reads the connected public address only; it does not request transaction signatures, approvals or transfers.
-- Never request or store a visitor's seed phrase or private key.
-- Draw automation, random selection, eligibility snapshots, treasury payouts and staking contracts are not implemented by this static website.
-- Publish complete official rules, public wallet addresses and verifiable transaction records before presenting these functions as live.
-- Draw participation may be restricted by local law; obtain appropriate legal review before operating prize draws.
-- Digital assets are volatile; users may lose the full value of their purchase. Nothing on the site is investment advice or a promise of returns.
+## Phantom wallet
+
+The wallet control detects Phantom and requests a public-address connection only. It does not:
+- Request or store seed phrases or private keys.
+- Request transaction signatures.
+- Request token approvals.
+- Transfer SOL or tokens.
+- Perform draw eligibility checks.
+
+Wallet connection is not a transaction authorization.
+
+## Draws and rewards
+
+The interface presents Tuesday and Saturday as the planned draw days. It does not execute draws or select winners.
+
+Before representing the draws as live, the project must publish:
+- Complete draw terms and eligibility rules.
+- Valuation method for the stated $10 minimum.
+- Eligibility snapshot timing and timezone.
+- Wallet exclusions and dispute process.
+- Verifiable random-selection method.
+- Public development treasury address.
+- Prize funding and payout procedure.
+- Transaction proofs for every payout.
+
+Holding 7DAYZ does not guarantee a prize, profit or token value.
+
+## Tokenomics and treasury
+
+Token supply, allocations, treasury balances, market/pool details and transaction records remain unconfirmed in the current project configuration. The UI intentionally displays pending states rather than fabricated figures.
+
+When verified public data is available, update `config.js` and implement a real read-only on-chain data source if live balances and transaction history are required. Do not hardcode a balance as if it were live.
+
+## Stake & Earn
+
+Stake & Earn is a visual Coming Soon section only. No staking transaction, reward rate, APY, lock period, withdrawal or staking contract is implemented. Do not enable a staking action until contract addresses, reward mechanics, withdrawal rules and independent security review are available.
+
+## Deployment
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for Render and StaticHost instructions.
+
+The existing Render Static Site is connected to `KCE7072/7dayz`, branch `main`, with automatic deployment on commits. The static publish directory is the repository root.
+
+## Security and risk disclosure
+
+- Never ask visitors for a recovery phrase or private key.
+- Never imply a wallet connection is a transaction approval.
+- Never invent a contract address, Raydium pool, supply, allocation, APY, treasury balance, audit, draw result or winner.
+- Only activate external market and explorer buttons using owner-confirmed public addresses.
+- Prize draws may be regulated or restricted depending on jurisdiction; obtain appropriate legal review before operating them.
+- Digital assets are volatile and users may lose the full value of their purchase. Nothing on this site is investment advice or a guarantee of returns.
+
+## Quality assurance
+
+See [design-qa.md](./design-qa.md) for the design target, viewport checks, interaction checks and current verification status. Do not describe the website as browser-verified unless the rendered production page has actually been inspected at desktop and mobile sizes.
+
+## Artwork credits
+
+The hero galleon photograph is by Brendon Becker on Pexels (photo 6074859), available under the Pexels free-use license: https://www.pexels.com/photo/a-pirate-ship-on-the-sea-6074859/. Supporting pirate captain, treasure chest, antique map and community ship imagery use Pexels photos listed below; the token medallion is a custom CSS/ Lucide composition.
+
+- Captain portrait: Apex, Pexels photo 32449809 — https://www.pexels.com/photo/man-wearing-a-pirate-costume-14872121/
+- Treasure chest: Hossam Rabea, Pexels photo 35271652 — https://www.pexels.com/photo/golden-treasure-chest-with-sand-timer-35271652/
+- Antique map: Ylanite Koppens, Pexels photo 14436278 — https://www.pexels.com/photo/compass-and-map-on-a-desk-14436278/
+- Community ship: Pixabay, Pexels photo 37730 — https://www.pexels.com/photo/a-pirate-ship-sailing-on-sea-during-golden-hour-37730/

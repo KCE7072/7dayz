@@ -1,27 +1,247 @@
 (() => {
-"use strict";
-const cfg=window.SEVENDAYZ_CONFIG||{},$=id=>document.getElementById(id),toastNode=$("toast");let toastTimer=null;
-function toast(message){if(!toastNode)return;toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),3200)}
-const menu=$("menu-toggle"),nav=$("main-nav");
-if(menu&&nav){menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close navigation":"Open navigation")});nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false")}))}
-function countdown(){const p=String(cfg.launchDate||"").split("-").map(Number);if(p.length!==3||!p.every(Number.isFinite))return;const target=new Date(p[0],p[1]-1,p[2]).getTime(),distance=Math.max(0,target-Date.now()),v=[Math.floor(distance/86400000),Math.floor(distance%86400000/3600000),Math.floor(distance%3600000/60000),Math.floor(distance%60000/1000)];["days","hours","minutes","seconds"].forEach((id,i)=>{if($(id))$(id).textContent=String(v[i]).padStart(2,"0")});if(target<=Date.now()){const n=document.querySelector(".countdown-note");if(n)n.textContent="LAUNCH DATE REACHED · FOLLOW OFFICIAL ANNOUNCEMENTS FOR STATUS"}}
-countdown();setInterval(countdown,1000);
-function nextDay(day){const now=new Date(),date=new Date(now.getFullYear(),now.getMonth(),now.getDate());date.setDate(date.getDate()+((day-date.getDay()+7)%7));return date}
-function drawDates(){const f=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}),today=new Date();[["tuesday-date",2],["saturday-date",6]].forEach(([id,d])=>{const node=$(id),date=nextDay(d);if(node)node.textContent=f.format(date)+(date.toDateString()===today.toDateString()?" · Today":"")})}drawDates();
-const mint=String(cfg.tokenMint||"").trim(),raydium=String(cfg.raydiumUrl||"").trim(),treasury=String(cfg.treasuryAddress||"").trim();
-function short(value){return value.length>15?value.slice(0,7)+"…"+value.slice(-6):value}
-if(mint){$("mint-display").textContent=short(mint);$("mint-status").textContent="Configured in project settings";const a=$("verify-token-link");a.href="https://solscan.io/token/"+encodeURIComponent(mint);a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-disabled","false")}
-if(raydium){$("pool-display").textContent="Market link configured";$("pool-status").textContent="Official market link"}
-const raydiumButton=$("raydium-cta");if(raydiumButton&&raydium){raydiumButton.href=raydium;raydiumButton.target="_blank";raydiumButton.rel="noopener noreferrer";raydiumButton.classList.remove("button-disabled");raydiumButton.classList.add("button-gold");raydiumButton.setAttribute("aria-disabled","false");raydiumButton.innerHTML="TRADE ON RAYDIUM <span>↗</span>"}
-if(treasury){$("treasury-display").textContent=short(treasury);$("treasury-status").textContent="Public wallet configured";const a=$("treasury-link");a.href="https://solscan.io/account/"+encodeURIComponent(treasury);a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-disabled","false")}
-let provider=null,publicKey=null;
-function getProvider(){if(window.phantom&&window.phantom.solana&&window.phantom.solana.isPhantom)return window.phantom.solana;if(window.solana&&window.solana.isPhantom)return window.solana;return null}
-function updateWallet(){const label=publicKey?short(publicKey):"Connect wallet";if($("wallet-label"))$("wallet-label").textContent=label;if($("wallet-button-secondary"))$("wallet-button-secondary").innerHTML=publicKey?"WALLET CONNECTED <span>✓</span>":"CONNECT WALLET <span>↗</span>";if($("wallet-status"))$("wallet-status").innerHTML=publicKey?'<i></i> Connected public address: '+publicKey:'<i></i> Wallet not connected · No transaction or signature is requested.'}
-async function connect(){provider=getProvider();if(!provider){toast("Phantom was not detected. Open this page in Phantom or install the wallet.");window.open("https://phantom.app/","_blank","noopener,noreferrer");return}try{const r=await provider.connect();publicKey=r&&r.publicKey?r.publicKey.toString():(provider.publicKey?provider.publicKey.toString():null);updateWallet();toast("Wallet connected. No transaction has been requested.")}catch(e){toast(e&&e.code===4001?"Wallet connection was cancelled.":"Could not connect wallet. Please try again.")}}
-async function disconnect(){try{if(provider&&provider.disconnect)await provider.disconnect()}catch(e){}publicKey=null;updateWallet();toast("Wallet disconnected.")}
-function walletAction(){if(publicKey)disconnect();else connect()}
-[$("wallet-button"),$("wallet-button-secondary")].forEach(b=>{if(b)b.addEventListener("click",walletAction)});
-provider=getProvider();if(provider&&provider.on){provider.on("connect",key=>{publicKey=key?key.toString():(provider.publicKey?provider.publicKey.toString():null);updateWallet()});provider.on("disconnect",()=>{publicKey=null;updateWallet()});if(provider.publicKey){publicKey=provider.publicKey.toString();updateWallet()}}
-if($("year"))$("year").textContent=String(new Date().getFullYear());
-if("IntersectionObserver"in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-visible");io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll(".join-step,.draw-card,.ledger-cell,.roadmap-item,.staking-panel,.wallet-action-card,.story-quote").forEach(el=>{el.setAttribute("data-reveal","");io.observe(el)})}
+  "use strict";
+  const cfg = window.SEVENDAYZ_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+  const toastNode = $("toast");
+  let toastTimer = null;
+  let provider = null;
+  let publicKey = null;
+
+  function toast(message) {
+    if (!toastNode) return;
+    toastNode.textContent = message;
+    toastNode.classList.add("show");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastNode.classList.remove("show"), 3400);
+  }
+
+  // Keep the Lucide icons real and consistently stroked.
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons({ attrs: { "stroke-width": 1.8 } });
+    }
+  }
+  refreshIcons();
+
+  // Responsive navigation.
+  const menuButton = $("mobile-menu-button");
+  const mobileNav = $("mobile-nav");
+  if (menuButton && mobileNav) {
+    menuButton.addEventListener("click", () => {
+      const open = mobileNav.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(open));
+      menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      menuButton.innerHTML = open ? '<i data-lucide="x"></i>' : '<i data-lucide="menu"></i>';
+      refreshIcons();
+    });
+    mobileNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileNav.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Open menu");
+        menuButton.innerHTML = '<i data-lucide="menu"></i>';
+        refreshIcons();
+      });
+    });
+  }
+
+  // A date-only countdown is shown because the launch time has not been confirmed.
+  function parseLaunchDate() {
+    const raw = String(cfg.launchDate || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+    const [year, month, day] = raw.split("-").map(Number);
+    const target = new Date(year, month - 1, day, 0, 0, 0, 0);
+    return Number.isNaN(target.getTime()) ? null : target;
+  }
+
+  const launchTarget = parseLaunchDate();
+  function countdown() {
+    const note = $("countdown-note");
+    if (!launchTarget) {
+      ["days", "hours", "minutes", "seconds", "phone-days", "phone-hours", "phone-minutes", "phone-seconds"]
+        .forEach((id) => { if ($(id)) $(id).textContent = "—"; });
+      if (note) note.textContent = "LAUNCH DATE TO BE CONFIRMED";
+      return;
+    }
+    const distance = launchTarget.getTime() - Date.now();
+    const remaining = Math.max(0, distance);
+    const values = [
+      Math.floor(remaining / 86400000),
+      Math.floor((remaining % 86400000) / 3600000),
+      Math.floor((remaining % 3600000) / 60000),
+      Math.floor((remaining % 60000) / 1000)
+    ];
+    const ids = ["days", "hours", "minutes", "seconds"];
+    const phoneIds = ["phone-days", "phone-hours", "phone-minutes", "phone-seconds"];
+    values.forEach((value, index) => {
+      const formatted = String(value).padStart(2, "0");
+      if ($(ids[index])) $(ids[index]).textContent = formatted;
+      if ($(phoneIds[index])) $(phoneIds[index]).textContent = formatted;
+    });
+    if (distance <= 0) {
+      if ($("launch-title")) $("launch-title").textContent = "LAUNCH DAY";
+      if (note) note.textContent = "LAUNCH DATE REACHED · CHECK OFFICIAL ANNOUNCEMENTS";
+    } else if (note) {
+      note.textContent = "DATE COUNTDOWN · EXACT LAUNCH TIME TBA";
+    }
+  }
+  countdown();
+  window.setInterval(countdown, 1000);
+
+  // Upcoming draw dates are informational; no draw is represented as live.
+  function nextWeekday(day) {
+    const now = new Date();
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const offset = (day - date.getDay() + 7) % 7 || 7;
+    date.setDate(date.getDate() + offset);
+    return date;
+  }
+  function formatDrawDate(day) {
+    const date = nextWeekday(day);
+    return new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric" }).format(date);
+  }
+  const drawCopy = {
+    tuesday: {
+      title: "Tuesday Treasure Draw",
+      copy: "The midweek treasure draw is planned for " + formatDrawDate(2) + ". Official time, eligibility snapshot and selection rules are pending publication."
+    },
+    saturday: {
+      title: "Saturday Treasure Draw",
+      copy: "The weekend treasure draw is planned for " + formatDrawDate(6) + ". Official time, eligibility snapshot and selection rules are pending publication."
+    }
+  };
+  document.querySelectorAll("[data-draw]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const selected = button.getAttribute("data-draw");
+      document.querySelectorAll("[data-draw]").forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      const content = drawCopy[selected];
+      if (content) {
+        $("draw-info-title").textContent = content.title;
+        $("draw-info-copy").textContent = content.copy;
+      }
+    });
+  });
+
+  // Raydium actions remain visually present but cannot misdirect users to an unverified market.
+  const raydiumUrl = String(cfg.raydiumUrl || "").trim();
+  document.querySelectorAll(".raydium-link").forEach((link) => {
+    if (raydiumUrl) {
+      link.href = raydiumUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.removeAttribute("aria-disabled");
+      link.removeAttribute("data-pending");
+    } else {
+      link.setAttribute("aria-disabled", "true");
+      link.setAttribute("data-pending", "true");
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        toast("The official Raydium market link has not been published yet. Follow the official Telegram for the verified link.");
+      });
+    }
+  });
+
+  // Treasury explorer link only activates when a public treasury address is configured.
+  const treasuryAddress = String(cfg.treasuryAddress || "").trim();
+  const treasuryLink = document.querySelector(".explorer-link");
+  if (treasuryAddress && treasuryLink) {
+    if ($("treasury-state")) $("treasury-state").textContent = "PUBLIC TREASURY ADDRESS CONFIGURED";
+    treasuryLink.href = "https://solscan.io/account/" + encodeURIComponent(treasuryAddress);
+    treasuryLink.target = "_blank";
+    treasuryLink.rel = "noopener noreferrer";
+    treasuryLink.removeAttribute("aria-disabled");
+    $("treasury-state").textContent = "PUBLIC TREASURY ADDRESS CONFIGURED";
+  } else if (treasuryLink) {
+    treasuryLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      toast("The public development treasury address has not been published yet.");
+    });
+  }
+
+  // Phantom public-address connection only. No signatures or transactions are requested.
+  function findPhantom() {
+    if (window.phantom && window.phantom.solana && window.phantom.solana.isPhantom) return window.phantom.solana;
+    if (window.solana && window.solana.isPhantom) return window.solana;
+    return null;
+  }
+  function shortAddress(value) {
+    return value && value.length > 14 ? value.slice(0, 5) + "…" + value.slice(-5) : (value || "");
+  }
+  function renderWallet() {
+    const button = $("wallet-connect");
+    if (button) {
+      button.innerHTML = publicKey ? '<i data-lucide="wallet"></i> ' + shortAddress(publicKey) + ' · Disconnect' : '<i data-lucide="wallet"></i> Connect Phantom';
+      button.setAttribute("aria-label", publicKey ? "Disconnect Phantom wallet" : "Connect Phantom wallet");
+    }
+    const status = $("treasury-state");
+    if (status && publicKey && !treasuryAddress) status.textContent = "WALLET CONNECTED · TREASURY ADDRESS PENDING";
+    refreshIcons();
+  }
+  async function connectWallet() {
+    provider = findPhantom();
+    if (!provider) {
+      toast("Phantom was not detected. Open this page in Phantom or install the wallet.");
+      window.open("https://phantom.app/", "_blank", "noopener,noreferrer");
+      return;
+    }
+    try {
+      const result = await provider.connect();
+      publicKey = result && result.publicKey ? result.publicKey.toString() : (provider.publicKey ? provider.publicKey.toString() : "");
+      renderWallet();
+      toast("Wallet connected. No transaction or signature was requested.");
+    } catch (error) {
+      toast(error && error.code === 4001 ? "Wallet connection was cancelled." : "Could not connect Phantom. Please try again.");
+    }
+  }
+  async function disconnectWallet() {
+    try { if (provider && typeof provider.disconnect === "function") await provider.disconnect(); } catch (_) {}
+    publicKey = null;
+    renderWallet();
+    toast("Wallet disconnected.");
+  }
+  const walletButton = $("wallet-connect");
+  if (walletButton) walletButton.addEventListener("click", () => publicKey ? disconnectWallet() : connectWallet());
+  provider = findPhantom();
+  if (provider && typeof provider.on === "function") {
+    provider.on("connect", (key) => {
+      publicKey = key ? key.toString() : (provider.publicKey ? provider.publicKey.toString() : "");
+      renderWallet();
+    });
+    provider.on("disconnect", () => {
+      publicKey = null;
+      renderWallet();
+    });
+    if (provider.publicKey) {
+      publicKey = provider.publicKey.toString();
+      renderWallet();
+    }
+  }
+
+  document.querySelectorAll(".social-disabled").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      toast("This official social link has not been published yet.");
+    });
+  });
+
+  // Reveal cards gently as the right-hand dashboard scrolls.
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const root = document.querySelector(".dashboard-column");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { root, threshold: 0.08 });
+    document.querySelectorAll(".card, .dashboard-footer, .faq-strip").forEach((element) => {
+      element.classList.add("reveal");
+      observer.observe(element);
+    });
+  }
 })();
