@@ -12,6 +12,7 @@ const mint=String(cfg.tokenMint||"").trim(),raydium=String(cfg.raydiumUrl||"").t
 function short(value){return value.length>15?value.slice(0,7)+"…"+value.slice(-6):value}
 if(mint){$("mint-display").textContent=short(mint);$("mint-status").textContent="Configured in project settings";const a=$("verify-token-link");a.href="https://solscan.io/token/"+encodeURIComponent(mint);a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-disabled","false")}
 if(raydium){$("pool-display").textContent="Market link configured";$("pool-status").textContent="Official market link"}
+const raydiumButton=$("raydium-cta");if(raydiumButton&&raydium){raydiumButton.href=raydium;raydiumButton.target="_blank";raydiumButton.rel="noopener noreferrer";raydiumButton.classList.remove("button-disabled");raydiumButton.classList.add("button-gold");raydiumButton.setAttribute("aria-disabled","false");raydiumButton.innerHTML="TRADE ON RAYDIUM <span>↗</span>"}
 if(treasury){$("treasury-display").textContent=short(treasury);$("treasury-status").textContent="Public wallet configured";const a=$("treasury-link");a.href="https://solscan.io/account/"+encodeURIComponent(treasury);a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-disabled","false")}
 let provider=null,publicKey=null;
 function getProvider(){if(window.phantom&&window.phantom.solana&&window.phantom.solana.isPhantom)return window.phantom.solana;if(window.solana&&window.solana.isPhantom)return window.solana;return null}
