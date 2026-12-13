@@ -1,74 +1,60 @@
-# 7DAYZ — Hold. Win. Repeat.
+# 7DAYZ™ — The Pearl Is Calling
 
-Premium, responsive pirate-themed website for the 7DAYZ Solana community token.
+A premium, responsive pirate-cinematic website for the 7DAYZ Solana community project.
 
-## Live deployment
+## Project overview
+7DAYZ is presented as a Solana community token with a planned Tuesday and Saturday treasure-draw concept. This repository contains the public brand, project-information and community website. It is a static frontend and does not itself launch a token, execute a draw, hold treasury funds or operate a staking contract.
 
-- **Website:** https://sevendayz.onrender.com
-- **GitHub:** https://github.com/KCE7072/7dayz
-- **Render dashboard:** https://dashboard.render.com/static/srv-dcfbttdg1s2s73a48tq0
-- **Production branch:** main
-- **Hosting type:** Render Static Site
-- **Build command:** echo "7DAYZ static site ready"
-- **Publish directory:** repository root (.)
+## Design direction
+- Bespoke dark maritime editorial experience.
+- Deep ink, charcoal and sea-glass surfaces with antique gold and warm parchment typography.
+- Cinzel display typography paired with Manrope / DM Sans body text.
+- Custom crest, nautical dividers, ship illustration, coin seal and editorial layout.
+- Responsive desktop, tablet and mobile layouts.
+- Reduced-motion support.
 
-Render's first deployment has completed with status **live**. Auto-deploy is enabled for commits to main.
+## Website sections
+- Cinematic hero and brand introduction.
+- Launch date countdown (date-only; exact launch time remains TBA).
+- Project story and community charter.
+- How to join / $10 minimum holding plan.
+- Tuesday and Saturday draw schedule.
+- Token and treasury information ledger.
+- Treasury policy disclosure.
+- Stake & Earn coming-soon section.
+- Roadmap.
+- Phantom public-wallet connection.
+- FAQ, community links and risk disclosures.
 
-## Website features
+## Technology
+HTML5, CSS3 and vanilla JavaScript. No build step or package installation is required. Phantom provider detection connects a public wallet address only. Token mint, Raydium market and treasury links are config-driven.
 
-- Premium Black Pearl / pirate visual direction with a custom SVG galleon scene
-- Responsive desktop and mobile layout
-- Launch-day countdown for the currently stated Friday, 18 December 2026 date
-- Tuesday and Saturday draw schedule cards with dates calculated in the visitor's local timezone; draw time remains TBA
-- How to Join / $10 minimum holding plan
-- Dev Treasury policy explanation
-- Stake & Earn coming-soon section
-- Tokenomics ledger with unconfirmed figures intentionally marked pending
-- Transparency status for token mint, pool, treasury and draw proof
-- Roadmap, FAQ, risk disclosure and official Telegram calls to action
-- Phantom wallet public-address connection (no signing, approvals or transfers)
-- SEO metadata, favicon, robots.txt, sitemap.xml, 404 page and static-host headers / redirects
+## Configuration
+Edit config.js only when official project information is confirmed:
+- launchDate: confirmed launch date in YYYY-MM-DD format.
+- launchDateLabel: human-readable launch date.
+- launchTimeLabel: confirmed time and timezone, if announced.
+- telegramUrl: official announcement channel.
+- raydiumUrl: verified Raydium market / pool URL.
+- tokenMint: verified Solana token mint address.
+- treasuryAddress: public development treasury wallet.
+- drawTimezone: official draw timezone.
 
-## Project files
-
-- index.html — page structure and content
-- styles.css — responsive design system
-- app.js — countdown, draw dates, navigation and Phantom public-address connection
-- config.js — project launch / token configuration
-- assets/black-pearl.svg — custom vector galleon scene
-- assets/favicon.svg — site icon
-- render.yaml — Render Static Site blueprint
-- _headers and _redirects — compatible static-host configuration
-- DEPLOYMENT.md — Render and StaticHost instructions
-- LAUNCH-CHECKLIST.md — remaining operational launch requirements
-
-## StaticHost portal
-
-Download the source archive:
-https://github.com/KCE7072/7dayz/archive/refs/heads/main.zip
-
-Upload the archive or extract it and upload the contents of the 7dayz-main directory, ensuring index.html is at the web root. This is a plain static site; no build command is required. See DEPLOYMENT.md for the detailed steps.
-
-## Configuration still required before token promotion
-
-Update config.js only after official values are confirmed:
-- raydiumUrl — official Raydium market / pool URL
-- tokenMint — official Solana mint address
-- treasuryAddress — public Dev Treasury address
-- launchDate, launchDateLabel and launchTimeLabel — confirmed launch schedule
-- drawTimezone — official draw timezone
-
-The official Telegram announcements channel is https://t.me/SevenDaysOfficialAnnouncements.
-
-## Important product boundaries
-
-This repository contains the public marketing frontend. It does not launch a token, create a Raydium pool, execute automated draws, calculate USD holding eligibility, transfer SOL prizes or operate staking contracts. Those systems require separately built and reviewed on-chain / backend components, complete published rules and appropriate legal review.
-
-The current site intentionally marks unprovided information as pending. It does not invent token supply, allocations, APY, winners, treasury balances, draw proofs or transaction links.
+Pending values are intentionally left blank. Do not invent supply, allocations, market cap, APY, treasury balances, winners, audits, draw results or transaction proofs.
 
 ## Local preview
+Open index.html directly or run python -m http.server 8080 from the repository root.
 
-Open index.html in a browser or serve the repository root with any static server, for example:
-python -m http.server 8080
+## Render deployment
+The existing Render Static Site is connected to this repository's main branch with automatic deploys enabled. A push to main triggers a deployment. The build command is a no-op and the publish directory is the repository root.
 
-Then open http://localhost:8080.
+## Custom domain / StaticHost
+Download the repository ZIP, extract it, and upload the contents of the repository root to the host's public web root. Confirm index.html is directly inside that directory and enable HTTPS. No custom domain is hardcoded. Add a canonical URL and sitemap only after the final domain is known.
+
+## Security and product boundaries
+- Wallet connection reads the connected public address only; it does not request transaction signatures, approvals or transfers.
+- Never request or store a visitor's seed phrase or private key.
+- Draw automation, random selection, eligibility snapshots, treasury payouts and staking contracts are not implemented by this static website.
+- Publish complete official rules, public wallet addresses and verifiable transaction records before presenting these functions as live.
+- Draw participation may be restricted by local law; obtain appropriate legal review before operating prize draws.
+- Digital assets are volatile; users may lose the full value of their purchase. Nothing on the site is investment advice or a promise of returns.

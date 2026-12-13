@@ -1,170 +1,26 @@
 (() => {
-  "use strict";
-  const cfg = window.SEVENDAYZ_CONFIG || {};
-  const byId = (id) => document.getElementById(id);
-  const toast = (message) => {
-    const node = byId("toast");
-    if (!node) return;
-    node.textContent = message;
-    node.classList.add("show");
-    window.clearTimeout(toast.timer);
-    toast.timer = window.setTimeout(() => node.classList.remove("show"), 3200);
-  };
-
-  const menuButton = document.querySelector(".nav-toggle");
-  const nav = byId("main-nav");
-  if (menuButton && nav) {
-    menuButton.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
-      menuButton.setAttribute("aria-expanded", String(open));
-      menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-    });
-    nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
-      nav.classList.remove("open");
-      menuButton.setAttribute("aria-expanded", "false");
-    }));
-  }
-
-  function updateLaunchCountdown() {
-    const dateParts = String(cfg.launchDate || "").split("-").map(Number);
-    if (dateParts.length !== 3 || !dateParts.every(Number.isFinite)) return;
-    const target = new Date(dateParts[0], dateParts[1] - 1, dateParts[2], 0, 0, 0, 0).getTime();
-    const distance = Math.max(0, target - Date.now());
-    const values = [
-      Math.floor(distance / 86400000),
-      Math.floor((distance % 86400000) / 3600000),
-      Math.floor((distance % 3600000) / 60000),
-      Math.floor((distance % 60000) / 1000)
-    ];
-    ["days", "hours", "minutes", "seconds"].forEach((id, index) => {
-      const node = byId(id);
-      if (node) node.textContent = String(values[index]).padStart(2, "0");
-    });
-    if (target <= Date.now()) {
-      const label = document.querySelector(".countdown-head span:first-child");
-      if (label) label.textContent = "LAUNCH DAY — CHECK OFFICIAL ANNOUNCEMENTS";
-    }
-  }
-  updateLaunchCountdown();
-  window.setInterval(updateLaunchCountdown, 1000);
-
-  function nextWeekday(day) {
-    const now = new Date();
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const delta = (day - date.getDay() + 7) % 7;
-    date.setDate(date.getDate() + delta);
-    return date;
-  }
-  function updateDrawDates() {
-    const formatter = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-    const tue = byId("tuesday-date");
-    const sat = byId("saturday-date");
-    if (tue) tue.textContent = formatter.format(nextWeekday(2)) + " · Draw time TBA";
-    if (sat) sat.textContent = formatter.format(nextWeekday(6)) + " · Draw time TBA";
-  }
-  updateDrawDates();
-
-  const mint = String(cfg.tokenMint || "").trim();
-  const mintDisplay = byId("mint-display");
-  if (mint && mintDisplay) mintDisplay.textContent = mint.slice(0, 6) + "…" + mint.slice(-6);
-  const poolDisplay = byId("pool-display");
-  if (cfg.raydiumUrl && poolDisplay) poolDisplay.textContent = "Official market link available";
-  const raydiumCta = byId("raydium-cta");
-  if (cfg.raydiumUrl && raydiumCta) {
-    raydiumCta.href = cfg.raydiumUrl;
-    raydiumCta.target = "_blank";
-    raydiumCta.rel = "noopener noreferrer";
-    raydiumCta.removeAttribute("aria-disabled");
-    raydiumCta.innerHTML = 'TRADE ON RAYDIUM <span>↗</span>';
-  } else if (raydiumCta) {
-    raydiumCta.addEventListener("click", (event) => {
-      event.preventDefault();
-      toast("The official Raydium market link will be added after the token launches.");
-    });
-  }
-
-  let provider = null;
-  let connectedPublicKey = null;
-  function getProvider() {
-    if (window.phantom && window.phantom.solana && window.phantom.solana.isPhantom) return window.phantom.solana;
-    if (window.solana && window.solana.isPhantom) return window.solana;
-    return null;
-  }
-  function shortAddress(value) {
-    const text = String(value || "");
-    return text.length > 12 ? text.slice(0, 4) + "…" + text.slice(-4) : text;
-  }
-  function updateWalletUI() {
-    const label = connectedPublicKey ? shortAddress(connectedPublicKey) : "Connect Wallet";
-    [byId("wallet-label"), byId("wallet-button-secondary")].forEach((node) => {
-      if (!node) return;
-      if (node.id === "wallet-label") node.textContent = label;
-      else node.innerHTML = connectedPublicKey ? "WALLET CONNECTED <span>✓</span>" : 'CONNECT PHANTOM <span>↗</span>';
-    });
-    const status = byId("wallet-status");
-    if (status) status.textContent = connectedPublicKey ? "Connected public address: " + connectedPublicKey : "Wallet not connected. No transaction or signature is requested by this website.";
-  }
-  async function connectWallet() {
-    provider = getProvider();
-    if (!provider) {
-      toast("Phantom was not detected. Open this page in Phantom or install the Phantom wallet.");
-      window.open("https://phantom.app/", "_blank", "noopener,noreferrer");
-      return;
-    }
-    try {
-      const response = await provider.connect();
-      connectedPublicKey = response && response.publicKey ? response.publicKey.toString() : (provider.publicKey ? provider.publicKey.toString() : null);
-      updateWalletUI();
-      toast("Wallet connected. No transaction has been requested.");
-    } catch (error) {
-      if (error && error.code === 4001) toast("Wallet connection was cancelled.");
-      else toast("Could not connect wallet. Please try again.");
-    }
-  }
-  async function disconnectWallet() {
-    try { if (provider && provider.disconnect) await provider.disconnect(); } catch (_) {}
-    connectedPublicKey = null;
-    updateWalletUI();
-    toast("Wallet disconnected.");
-  }
-  function walletAction() {
-    if (connectedPublicKey) disconnectWallet();
-    else connectWallet();
-  }
-  [byId("wallet-button"), byId("wallet-button-secondary")].forEach((button) => {
-    if (button) button.addEventListener("click", walletAction);
-  });
-  provider = getProvider();
-  if (provider) {
-    provider.on("connect", (publicKey) => {
-      connectedPublicKey = publicKey ? publicKey.toString() : (provider.publicKey ? provider.publicKey.toString() : null);
-      updateWalletUI();
-    });
-    provider.on("disconnect", () => {
-      connectedPublicKey = null;
-      updateWalletUI();
-    });
-    if (provider.publicKey) {
-      connectedPublicKey = provider.publicKey.toString();
-      updateWalletUI();
-    }
-  }
-
-  const year = byId("year");
-  if (year) year.textContent = String(new Date().getFullYear());
-  const revealNodes = document.querySelectorAll(".join-card,.draw-card,.treasury-card,.proof-grid article,.roadmap-item");
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in-view");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    revealNodes.forEach((node) => {
-      node.classList.add("reveal");
-      observer.observe(node);
-    });
-  }
+"use strict";
+const cfg=window.SEVENDAYZ_CONFIG||{},$=id=>document.getElementById(id),toastNode=$("toast");let toastTimer=null;
+function toast(message){if(!toastNode)return;toastNode.textContent=message;toastNode.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove("show"),3200)}
+const menu=$("menu-toggle"),nav=$("main-nav");
+if(menu&&nav){menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close navigation":"Open navigation")});nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false")}))}
+function countdown(){const p=String(cfg.launchDate||"").split("-").map(Number);if(p.length!==3||!p.every(Number.isFinite))return;const target=new Date(p[0],p[1]-1,p[2]).getTime(),distance=Math.max(0,target-Date.now()),v=[Math.floor(distance/86400000),Math.floor(distance%86400000/3600000),Math.floor(distance%3600000/60000),Math.floor(distance%60000/1000)];["days","hours","minutes","seconds"].forEach((id,i)=>{if($(id))$(id).textContent=String(v[i]).padStart(2,"0")});if(target<=Date.now()){const n=document.querySelector(".countdown-note");if(n)n.textContent="LAUNCH DATE REACHED · FOLLOW OFFICIAL ANNOUNCEMENTS FOR STATUS"}}
+countdown();setInterval(countdown,1000);
+function nextDay(day){const now=new Date(),date=new Date(now.getFullYear(),now.getMonth(),now.getDate());date.setDate(date.getDate()+((day-date.getDay()+7)%7));return date}
+function drawDates(){const f=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}),today=new Date();[["tuesday-date",2],["saturday-date",6]].forEach(([id,d])=>{const node=$(id),date=nextDay(d);if(node)node.textContent=f.format(date)+(date.toDateString()===today.toDateString()?" · Today":"")})}drawDates();
+const mint=String(cfg.tokenMint||"").trim(),raydium=String(cfg.raydiumUrl||"").trim(),treasury=String(cfg.treasuryAddress||"").trim();
+function short(value){return value.length>15?value.slice(0,7)+"…"+value.slice(-6):value}
+if(mint){$("mint-display").textContent=short(mint);$("mint-status").textContent="Configured in project settings";const a=$("verify-token-link");a.href="https://solscan.io/token/"+encodeURIComponent(mint);a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-disabled","false")}
+if(raydium){$("pool-display").textContent="Market link configured";$("pool-status").textContent="Official market link"}
+if(treasury){$("treasury-display").textContent=short(treasury);$("treasury-status").textContent="Public wallet configured";const a=$("treasury-link");a.href="https://solscan.io/account/"+encodeURIComponent(treasury);a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-disabled","false")}
+let provider=null,publicKey=null;
+function getProvider(){if(window.phantom&&window.phantom.solana&&window.phantom.solana.isPhantom)return window.phantom.solana;if(window.solana&&window.solana.isPhantom)return window.solana;return null}
+function updateWallet(){const label=publicKey?short(publicKey):"Connect wallet";if($("wallet-label"))$("wallet-label").textContent=label;if($("wallet-button-secondary"))$("wallet-button-secondary").innerHTML=publicKey?"WALLET CONNECTED <span>✓</span>":"CONNECT WALLET <span>↗</span>";if($("wallet-status"))$("wallet-status").innerHTML=publicKey?'<i></i> Connected public address: '+publicKey:'<i></i> Wallet not connected · No transaction or signature is requested.'}
+async function connect(){provider=getProvider();if(!provider){toast("Phantom was not detected. Open this page in Phantom or install the wallet.");window.open("https://phantom.app/","_blank","noopener,noreferrer");return}try{const r=await provider.connect();publicKey=r&&r.publicKey?r.publicKey.toString():(provider.publicKey?provider.publicKey.toString():null);updateWallet();toast("Wallet connected. No transaction has been requested.")}catch(e){toast(e&&e.code===4001?"Wallet connection was cancelled.":"Could not connect wallet. Please try again.")}}
+async function disconnect(){try{if(provider&&provider.disconnect)await provider.disconnect()}catch(e){}publicKey=null;updateWallet();toast("Wallet disconnected.")}
+function walletAction(){if(publicKey)disconnect();else connect()}
+[$("wallet-button"),$("wallet-button-secondary")].forEach(b=>{if(b)b.addEventListener("click",walletAction)});
+provider=getProvider();if(provider&&provider.on){provider.on("connect",key=>{publicKey=key?key.toString():(provider.publicKey?provider.publicKey.toString():null);updateWallet()});provider.on("disconnect",()=>{publicKey=null;updateWallet()});if(provider.publicKey){publicKey=provider.publicKey.toString();updateWallet()}}
+if($("year"))$("year").textContent=String(new Date().getFullYear());
+if("IntersectionObserver"in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-visible");io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll(".join-step,.draw-card,.ledger-cell,.roadmap-item,.staking-panel,.wallet-action-card,.story-quote").forEach(el=>{el.setAttribute("data-reveal","");io.observe(el)})}
 })();

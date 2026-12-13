@@ -1,45 +1,34 @@
 # 7DAYZ deployment guide
 
-## Live Render site
-
-- Website: https://sevendayz.onrender.com
-- Render service: 7dayz
-- Render dashboard: https://dashboard.render.com/static/srv-dcfbttdg1s2s73a48tq0
-- GitHub source: https://github.com/KCE7072/7dayz
-- Branch: main
+## Render
+The existing Render Static Site is connected to KCE7072/7dayz, branch main, with automatic deploys enabled.
+- Service name: 7dayz
 - Build command: echo "7DAYZ static site ready"
-- Publish directory: repository root (.)
+- Publish directory: repository root
+- Runtime: static
+No build tools or package installation are required. A commit to main automatically triggers a deployment. Check the Render dashboard for the current service URL and deployment status.
 
-The Render static-site deployment is configured for automatic deployment from the main branch. New commits to main will trigger a new deployment.
+## StaticHost / established domain
+This is a plain static website. It does not require Node.js, PHP, a database or a build step.
+1. Download the repository ZIP archive.
+2. Extract it on your computer.
+3. Upload the contents of the extracted project folder to the hosting portal's public web root (often public_html, htdocs or www).
+4. Confirm index.html is directly inside the public web root, not buried in a nested folder.
+5. Enable SSL / HTTPS in the hosting portal.
+6. Add your established domain in the hosting portal and follow the DNS records shown by that provider.
 
-## StaticHost portal upload
+The website does not hardcode a custom domain. Do not add a canonical URL or sitemap until the final domain is known.
 
-1. Download the source archive from https://github.com/KCE7072/7dayz/archive/refs/heads/main.zip.
-2. Upload the ZIP in the StaticHost portal if it accepts ZIP uploads. If it asks for files instead, extract the archive and upload the contents of the 7dayz-main folder.
-3. Set the document root / publish directory to the folder containing index.html. The index.html file must be at the website root, not inside an extra nested folder.
-4. No build command is required; this is a plain HTML, CSS and JavaScript site.
-5. Set the site root to the portal's public folder if the portal requires one.
-6. Enable HTTPS / SSL in the hosting portal after the domain is connected.
+## Project configuration
+Edit config.js after official details are confirmed:
+- raydiumUrl: official Raydium market / pool URL.
+- tokenMint: verified Solana mint address.
+- treasuryAddress: public development treasury wallet.
+- launchDate / launchDateLabel: confirmed launch date.
+- launchTimeLabel: confirmed time and timezone.
+- drawTimezone: official draw timezone.
 
-## Established domain
+Do not publish guessed or placeholder contract addresses as real addresses.
 
-The exact domain name and DNS provider have not yet been supplied, so no DNS records or custom-domain mapping have been changed. In the StaticHost portal, add the established domain and follow the exact A / CNAME / nameserver values shown there. Do not copy DNS values from another host. Keep the Render URL available as the staging / backup site.
-
-## Render custom domain
-
-Render supports custom domains for static sites. Add the domain in the 7dayz service's Settings page, then copy the DNS records Render displays into the domain registrar's DNS panel and verify the domain in Render. Render manages TLS certificates after verification. Reference: https://render.com/docs/custom-domains.
-
-## Updating project configuration
-
-Edit config.js and commit to main:
-- raydiumUrl: official Raydium pool / market URL after launch
-- tokenMint: official Solana token mint address
-- treasuryAddress: public development treasury wallet
-- launchDate / launchDateLabel / launchTimeLabel: confirmed launch schedule
-- drawTimezone: published draw timezone
-
-Do not add a token mint or Raydium URL until it has been verified from the official project wallet / market.
-
-## Static site limitations
-
-This deployment is the public marketing frontend. A static site cannot safely run an automated draw, hold treasury keys, execute prize payouts, enforce token eligibility or operate a staking contract. Those need separately built and security-reviewed backend / on-chain components.
+## Static frontend limitations
+The site provides public information and a Phantom public-address connection. It does not create a token, create a Raydium pool, calculate holding eligibility, take draw snapshots, select winners, transfer SOL prizes, hold private keys or operate staking contracts. These require separate, properly tested on-chain / backend systems and complete published rules. Pending states are intentional until official data and functionality are available.
