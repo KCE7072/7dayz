@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050d16">
+  <meta name="description" content="Welcome aboard 7DAYZ — a Solana community token built around twice-weekly Tuesday and Saturday treasure draws. Hold. Win. Repeat.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="7DAYZ — Hold. Win. Repeat.">
+  <meta property="og:description" content="Join the 7DAYZ crew. A new pirate voyage is coming to Solana.">
+  <meta property="og:image" content="/assets/black-pearl.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>7DAYZ™ — Hold. Win. Repeat.</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&family=Pirata+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/config.js"></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="topline"><span class="pulse"></span> THE CREW IS GATHERING <span class="topline-sep">✦</span> RAYDIUM LAUNCH PLANNED FOR FRIDAY, 18 DECEMBER 2026</div>
+  <header class="header" id="top">
+    <a class="brand" href="#top" aria-label="7DAYZ home">
+      <span class="brand-crown">♛</span><span class="brand-name">7DAYZ<sup>™</sup></span>
+      <span class="brand-tag">HOLD · WIN · REPEAT</span>
+    </a>
+    <button class="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><i></i><i></i></button>
+    <nav class="nav" id="main-nav" aria-label="Main navigation">
+      <a href="#mission">The Mission</a><a href="#draws">Treasure Draws</a><a href="#staking">Stake & Earn</a><a href="#tokenomics">Tokenomics</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <button class="wallet-btn" id="wallet-button" type="button"><span class="wallet-icon">◈</span><span id="wallet-label">Connect Wallet</span></button>
+      <a class="telegram-mini" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer" aria-label="Open official Telegram announcements">↗</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="launch">
+      <div class="hero-art" aria-hidden="true"></div>
+      <div class="hero-vignette" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-mark">✦</span> A SOLANA COMMUNITY VOYAGE <span class="eyebrow-line"></span></div>
+          <div class="hero-crown">♛</div>
+          <h1>7DAYZ</h1>
+          <div class="hero-ribbon">HOLD <b>·</b> WIN <b>·</b> REPEAT</div>
+          <p class="hero-lede">A pirate-style Solana community token where loyalty brings the crew together for <strong>twice-weekly treasure draws</strong> and SOL prizes.</p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" id="raydium-cta" href="#launch-status" aria-disabled="true">Raydium launch details <span>↗</span></a>
+            <a class="btn btn-outline" href="#mission">How to join <span>↓</span></a>
+          </div>
+          <div class="hero-trust"><span><i class="solana-mark">S</i> BUILT ON SOLANA</span><span class="trust-divider"></span><span>⚓ THE 7DAYZ CREW</span></div>
+        </div>
+        <div class="hero-side-note">
+          <span class="side-note-top">THE BLACK PEARL</span>
+          <span class="side-note-rule"></span>
+          <strong>THE NEXT<br>VOYAGE BEGINS</strong>
+          <small>FRIDAY · 18 DECEMBER 2026</small>
+        </div>
+        <div class="hero-scroll"><span></span> SCROLL TO EXPLORE</div>
+      </div>
+      <div class="hero-bottom-fade"></div>
+    </section>
+
+    <section class="launch-strip" id="launch-status">
+      <div class="wrap launch-grid">
+        <div class="launch-intro">
+          <span class="kicker">THE COUNTDOWN TO RAYDIUM</span>
+          <h2>THE VOYAGE<br><em>STARTS SOON.</em></h2>
+          <p>Launch day is planned for <strong>Friday, 18 December 2026</strong>. The exact launch time and official token link will be published here once confirmed.</p>
+          <span class="status-chip"><i></i> LAUNCH DETAILS PENDING FINAL CONFIRMATION</span>
+        </div>
+        <div class="countdown-card">
+          <div class="countdown-head"><span>COUNTDOWN TO LAUNCH DAY</span><span>UTC TIME TBA</span></div>
+          <div class="timer">
+            <div><strong id="days">--</strong><small>DAYS</small></div><b>:</b>
+            <div><strong id="hours">--</strong><small>HOURS</small></div><b>:</b>
+            <div><strong id="minutes">--</strong><small>MINUTES</small></div><b>:</b>
+            <div><strong id="seconds">--</strong><small>SECONDS</small></div>
+          </div>
+          <div class="countdown-foot"><span>✦</span> LAUNCH TIME WILL BE ANNOUNCED OFFICIALLY <span>✦</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature-rail">
+      <div class="wrap feature-grid">
+        <article class="feature"><span class="feature-icon">⚓</span><div><strong>BUY & HOLD</strong><small>Minimum $10 worth of 7DAYZ</small></div></article>
+        <article class="feature"><span class="feature-icon">♜</span><div><strong>TWICE-WEEKLY DRAWS</strong><small>Every Tuesday & Saturday</small></div></article>
+        <article class="feature"><span class="feature-icon">♛</span><div><strong>WIN SOL</strong><small>Prizes planned from Dev Treasury</small></div></article>
+        <article class="feature"><span class="feature-icon">✧</span><div><strong>GROW THE TREASURY</strong><small>Pool and prize funds kept distinct</small></div></article>
+      </div>
+    </section>
+
+    <section class="section mission-section" id="mission">
+      <div class="wrap mission-layout">
+        <div class="section-copy">
+          <span class="kicker">WELCOME ABOARD, PIRATES</span>
+          <h2>ONE CREW.<br><em>ONE TREASURE.</em></h2>
+          <p class="lead">The mission is simple: navigate the seas, find the treasure, and see who gets crowned Captain of the Pearl.</p>
+          <p>7DAYZ is built around a community of holders, a twice-weekly draw tradition and a growing project treasury. Buy, hold, stay loyal and follow official announcements for the rules and verified launch details.</p>
+          <a class="text-link" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Meet the crew on Telegram <span>↗</span></a>
+        </div>
+        <div class="mission-card">
+          <div class="mission-card-top"><span>THE CAPTAIN'S LOG</span><span>NO. 007</span></div>
+          <div class="captain-emblem">♛</div>
+          <h3>HOLD STRONG.<br>SAIL TO THE TREASURE.</h3>
+          <p>“The bigger the crew, the stronger the voyage.”</p>
+          <div class="mission-card-bottom"><span>7DAYZ CREW</span><span>⚓ SOLANA</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section join-section" id="how-to-join">
+      <div class="wrap">
+        <div class="section-heading centered">
+          <span class="kicker">YOUR MAP TO THE TREASURE</span>
+          <h2>HOW TO JOIN <em>THE CREW.</em></h2>
+          <p>Three simple steps. Always verify the official token address before buying.</p>
+        </div>
+        <div class="join-grid">
+          <article class="join-card"><span class="join-no">01</span><div class="join-icon">♧</div><h3>GET YOUR 7DAYZ</h3><p>After launch, acquire at least <strong>$10 worth of 7DAYZ</strong> using SOL through the official market link.</p><span class="join-caption">BOARD THE SHIP</span></article>
+          <article class="join-card join-card-featured"><span class="join-no">02</span><div class="join-icon">⚓</div><h3>HOLD YOUR COURSE</h3><p>Keep the qualifying balance through the published eligibility snapshot for the Tuesday or Saturday draw.</p><span class="join-caption">STAY THE COURSE</span></article>
+          <article class="join-card"><span class="join-no">03</span><div class="join-icon">♜</div><h3>QUALIFY & ENTER</h3><p>Eligible wallets may be included in the published random selection process. One selected pirate claims the announced prize.</p><span class="join-caption">CLAIM THE TREASURE</span></article>
+        </div>
+        <p class="micro-note">The $10 threshold is a project-stated plan, not a live automated eligibility check. Snapshot timing, wallet exclusions, draw rules and the selection method must be published before the first draw. Holding does not guarantee a win.</p>
+      </div>
+    </section>
+
+    <section class="section draws-section" id="draws">
+      <div class="wrap">
+        <div class="section-heading">
+          <span class="kicker">THE TREASURE CHEST OPENS</span>
+          <h2>TWICE A WEEK.<br><em>ONE LUCKY PIRATE.</em></h2>
+          <p>Every Tuesday and Saturday, the crew gathers for another chance to claim the treasure.</p>
+        </div>
+        <div class="draw-grid">
+          <article class="draw-card draw-tuesday">
+            <div class="draw-top"><span class="draw-symbol">☠</span><span class="draw-label">MIDWEEK VOYAGE</span></div>
+            <h3>TUESDAY</h3><p>THE MIDWEEK TREASURE DRAW</p><div class="draw-date" id="tuesday-date">Next Tuesday · Date to be confirmed</div>
+          </article>
+          <article class="draw-card draw-saturday">
+            <div class="draw-top"><span class="draw-symbol">♛</span><span class="draw-label">WEEKEND VOYAGE</span></div>
+            <h3>SATURDAY</h3><p>THE WEEKEND TREASURE DRAW</p><div class="draw-date" id="saturday-date">Next Saturday · Date to be confirmed</div>
+          </article>
+          <article class="treasury-card">
+            <span class="kicker">THE DEV TREASURY POLICY</span>
+            <div class="treasury-chest">♜</div>
+            <h3>THE PRIZE CHEST</h3>
+            <p>Project-stated policy: SOL prizes are intended to be paid from the development treasury, not removed from the liquidity pool. Treasury details and payout proofs will be published when available.</p>
+            <span class="pending-label">TREASURY ADDRESS: PENDING</span>
+          </article>
+        </div>
+        <div class="draw-records">
+          <div><span class="records-icon">✦</span><div><strong>VERIFIABLE DRAW HISTORY</strong><small>Every result should be accompanied by a published draw record and transaction proof.</small></div></div>
+          <div class="records-empty"><span class="empty-dot"></span> NO VERIFIED DRAWS PUBLISHED YET</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section staking-section" id="staking">
+      <div class="wrap staking-panel">
+        <div class="staking-art" aria-hidden="true"><div class="orb">S</div><div class="treasure-glow"></div><div class="staking-coin">7</div></div>
+        <div class="staking-copy">
+          <span class="coming-pill"><i></i> COMING SOON</span>
+          <span class="kicker">THE NEXT CHAPTER OF THE VOYAGE</span>
+          <h2>STAKE & <em>EARN.</em></h2>
+          <p class="lead">Give your 7DAYZ a new purpose when the staking portal is ready.</p>
+          <p>Staking is not live. Reward rates, lock periods, contract details, eligibility and the opening date will be announced only after the system is built, reviewed and ready for public use.</p>
+          <div class="staking-points"><span>✓ Published reward mechanics</span><span>✓ Contract details and security review</span><span>✓ Official launch announcement</span></div>
+          <span class="btn btn-disabled" aria-disabled="true">STAKING PORTAL · COMING SOON</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tokenomics-section" id="tokenomics">
+      <div class="wrap">
+        <div class="section-heading centered">
+          <span class="kicker">KNOW WHAT YOU HOLD</span>
+          <h2>THE TOKEN <em>LEDGER.</em></h2>
+          <p>Official token figures will appear here after they are confirmed on-chain.</p>
+        </div>
+        <div class="token-ledger">
+          <div class="token-seal"><div class="seal-ring"><span>7</span><small>7DAYZ · SOLANA</small></div></div>
+          <div class="token-metrics">
+            <article><small>TOKEN NAME</small><strong>7DAYZ</strong></article>
+            <article><small>TICKER</small><strong>$7DAYZ</strong></article>
+            <article><small>NETWORK</small><strong>Solana</strong></article>
+            <article><small>TOTAL SUPPLY</small><strong>To be announced</strong></article>
+            <article><small>TOKEN MINT</small><strong id="mint-display">Not published</strong></article>
+            <article><small>RAYDIUM MARKET</small><strong id="pool-display">Not live yet</strong></article>
+          </div>
+        </div>
+        <p class="micro-note centered-note">No supply, tax, allocation, liquidity or market-cap figures are invented here. The official token mint and pool address will be added after launch and independently checked.</p>
+      </div>
+    </section>
+
+    <section class="section transparency-section" id="transparency">
+      <div class="wrap">
+        <div class="section-heading centered">
+          <span class="kicker">NO HIDDEN MAPS</span>
+          <h2>TRUST IS THE <em>REAL TREASURE.</em></h2>
+          <p>Important project details should be easy for every pirate to inspect.</p>
+        </div>
+        <div class="proof-grid">
+          <article><span class="proof-no">01 / TOKEN</span><div class="proof-icon">◈</div><h3>VERIFY THE MINT</h3><p>Official token mint, Raydium pool and verified market link will be published here.</p><small>STATUS · PENDING</small></article>
+          <article><span class="proof-no">02 / TREASURY</span><div class="proof-icon">♜</div><h3>FOLLOW THE SOL</h3><p>Publish the treasury wallet and link every SOL prize payout to its on-chain transaction.</p><small>STATUS · PENDING</small></article>
+          <article><span class="proof-no">03 / DRAWS</span><div class="proof-icon">✧</div><h3>PROVE THE RESULT</h3><p>Publish eligibility snapshots, selection method, draw results and verifiable records.</p><small>STATUS · NOT LIVE</small></article>
+        </div>
+        <div class="safety-banner"><span>⚠</span><p><strong>KEEP YOUR WALLET SAFE.</strong> Only trust token addresses and links shared through official 7DAYZ channels. Never share your seed phrase, private key or approve an unexpected wallet transaction.</p></div>
+      </div>
+    </section>
+
+    <section class="section roadmap-section" id="roadmap">
+      <div class="wrap">
+        <div class="section-heading">
+          <span class="kicker">CHARTING THE COURSE</span>
+          <h2>THE <em>VOYAGE MAP.</em></h2>
+          <p>The planned milestones for the 7DAYZ crew.</p>
+        </div>
+        <div class="roadmap">
+          <article class="roadmap-item"><span class="roadmap-no">01</span><div><small>PHASE ONE</small><h3>LAUNCH ON SOLANA</h3><p>Official token launch, verified mint address and Raydium market information.</p></div><span class="roadmap-state">UP NEXT</span></article>
+          <article class="roadmap-item"><span class="roadmap-no">02</span><div><small>PHASE TWO</small><h3>THE TREASURE DRAWS</h3><p>Publish the eligibility rules, draw procedure, treasury information and payout proofs.</p></div><span class="roadmap-state">PLANNED</span></article>
+          <article class="roadmap-item"><span class="roadmap-no">03</span><div><small>PHASE THREE</small><h3>STAKE & EARN</h3><p>Build and review the staking system before opening it to the community.</p></div><span class="roadmap-state purple">COMING SOON</span></article>
+          <article class="roadmap-item"><span class="roadmap-no">04</span><div><small>PHASE FOUR</small><h3>EXPAND THE FLEET</h3><p>Community events, new holder experiences and future ecosystem partnerships.</p></div><span class="roadmap-state">FUTURE</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wallet-section" id="wallet">
+      <div class="wrap wallet-panel">
+        <div><span class="kicker">YOUR SHIP. YOUR KEYS.</span><h2>CONNECT YOUR <em>WALLET.</em></h2><p>Connect Phantom to display your public wallet address. This site does not request signatures, transfers or token approvals.</p><div class="wallet-status" id="wallet-status">Wallet not connected</div></div>
+        <button class="btn btn-gold wallet-large" id="wallet-button-secondary" type="button">CONNECT PHANTOM <span>↗</span></button>
+      </div>
+    </section>
+
+    <section class="section faq-section" id="faq">
+      <div class="wrap faq-layout">
+        <div class="section-heading">
+          <span class="kicker">QUESTIONS FROM THE CREW</span>
+          <h2>BEFORE YOU<br><em>SET SAIL.</em></h2>
+          <p>Know the rules. Verify the links. Understand the risks.</p>
+          <a class="text-link" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Ask the crew on Telegram ↗</a>
+        </div>
+        <div class="faq-list">
+          <details><summary>How do I qualify for a treasure draw?<b>+</b></summary><p>The current project plan states a minimum holding of $10 worth of 7DAYZ. The balance snapshot, cutoff time, wallet rules and exclusions must be published before the first draw.</p></details>
+          <details><summary>When are the draws held?<b>+</b></summary><p>The planned schedule is every Tuesday and Saturday. Exact times and timezone will be announced in the official rules and Telegram announcements.</p></details>
+          <details><summary>How is the winner selected?<b>+</b></summary><p>The project describes a transparent random draw. The selection method and verifiable proof are not live yet and must be published before the first draw.</p></details>
+          <details><summary>Where do SOL prizes come from?<b>+</b></summary><p>The stated policy is that prizes are paid from the development treasury rather than removed from the liquidity pool. Treasury addresses and payout transactions should be publicly verifiable.</p></details>
+          <details><summary>Can I stake 7DAYZ now?<b>+</b></summary><p>No. Stake & Earn is coming soon. Do not connect your wallet or approve transactions on unofficial staking pages.</p></details>
+          <details><summary>Does holding 7DAYZ guarantee a prize?<b>+</b></summary><p>No. A qualifying balance may make a wallet eligible for a draw, but selection is random. No prize, token value or return is guaranteed.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="final-cta-art" aria-hidden="true"></div>
+      <div class="wrap final-cta-content"><span class="kicker">THE CREW IS GATHERING</span><h2>HOLD STRONG.<br><em>SAIL TO THE TREASURE.</em></h2><p>Follow the official announcements for the verified Raydium link, draw rules and launch updates.</p><a class="btn btn-gold" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">JOIN THE OFFICIAL TELEGRAM <span>↗</span></a></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-main">
+      <a class="brand footer-brand" href="#top"><span class="brand-crown">♛</span><span class="brand-name">7DAYZ<sup>™</sup></span><span class="brand-tag">HOLD · WIN · REPEAT</span></a>
+      <div class="footer-links"><a href="#mission">The Mission</a><a href="#draws">Treasure Draws</a><a href="#staking">Stake & Earn</a><a href="#transparency">Transparency</a><a href="#faq">FAQ</a></div>
+      <a class="footer-telegram" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">TELEGRAM ANNOUNCEMENTS ↗</a>
+    </div>
+    <div class="wrap footer-bottom"><span>© <span id="year">2026</span> 7DAYZ™. ALL RIGHTS RESERVED.</span><span>BUILT FOR THE CREW · POWERED BY SOLANA</span></div>
+    <div class="wrap risk-note"><strong>IMPORTANT RISK NOTICE</strong><p>7DAYZ is a speculative crypto-asset project. Digital assets are volatile and you may lose some or all of the value you spend. A token purchase is not a guaranteed return and does not guarantee a draw win. Draw participation may be restricted by local law; the project must publish complete rules and obtain appropriate legal review before operating draws. This website is informational only and is not financial, legal or tax advice. Token, treasury, draw and staking details remain subject to official confirmation. Never trust unofficial token links or promises.</p></div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
