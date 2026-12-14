@@ -38,8 +38,6 @@ html { scroll-padding-top: 20px; }
   border-inline:1px solid #ffaf6260;
   background:linear-gradient(90deg,transparent 33%,#ffaf6250 33.1%,transparent 33.3%,transparent 66.7%,#ffaf6250 66.8%,transparent 67%);
 }
-.signal-marker { position:absolute; top:28px; right:5%; color:var(--signal-gold); opacity:.8; }
-.signal-marker svg { width:35px; height:35px; stroke-width:1.0; }
 .signal-copy { position:absolute; top:116px; inset-inline:20px; text-align:center; }
 .signal-kicker,.signal-edge,.signal-aside strong {
   color:var(--signal-gold); font-size:10px; letter-spacing:.18em; font-weight:800; text-transform:uppercase;
@@ -84,8 +82,6 @@ html { scroll-padding-top: 20px; }
   .signal-art img { object-position:center 62%; }
   .signal-art::after { background:linear-gradient(0deg,#1c0c0b 8%,#280c0bd5 34%,transparent 81%); }
   .signal-panels { inset:0 7%; }
-  .signal-marker { top:18px; right:18px; }
-  .signal-marker svg { width:30px; height:30px; }
   .signal-copy { top:auto; bottom:79px; }
   .signal-copy h1 { font-size:clamp(53px,16vw,92px); margin:13px auto 14px; }
   .signal-kicker { font-size:9px; letter-spacing:.14em; }
@@ -105,3 +101,24 @@ html { scroll-padding-top: 20px; }
   .signal-hero { height:clamp(490px,calc(100svh - 65px),570px); }
   .signal-copy { bottom:53px; }
 }
+
+/* Owner-supplied token artwork and mixed-case wordmark. */
+.signal-brand strong,.footer-brand strong,.mixed-brand { font-family: Georgia,serif; font-variant:normal; letter-spacing:0; }
+.signal-token {
+  position:absolute; z-index:2; top:30px; right:6%; display:block;
+  width:clamp(95px,12vw,168px); border:1px solid #e4a666;
+  padding:3px; border-radius:50%; background:#25100d;
+  box-shadow:0 6px 26px #0d050bd9;
+}
+.signal-token img { width:100%; height:auto; border-radius:50%; }
+.signal-token:hover { border-color:#ffdfad; }
+.about-card .about-copy { width:70%; max-width:345px; }
+.about-card .about-copy p { margin-bottom:9px; }
+.about-card .captain-image::after { background:linear-gradient(90deg,#070b11 4%,#070b11e6 39%,#070b1150 72%,transparent); }
+.tokenomics-content .token-medallion { flex-shrink:0; object-fit:contain; }
+@media(max-width:760px){
+  .signal-token { width:clamp(66px,15vw,102px); top:16px; right:16px; padding:2px; }
+  .about-card .about-copy { width:77%; max-width:370px; }
+  .about-card { min-height:222px; }
+}
+.about-card .about-copy p { max-width:34ch; font-size:12px; line-height:1.55; }

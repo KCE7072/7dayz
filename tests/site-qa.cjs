@@ -19,7 +19,13 @@ const target = process.env.SITE_URL || 'http://127.0.0.1:4173/';
       const size = await page.evaluate(()=>({viewport: innerWidth,body:document.documentElement.scrollWidth}));
       assert.equal(size.body,size.viewport,'page overflow at '+width);
       assert.equal(await page.locator('.signal-art img').evaluate(el=>el.complete && el.naturalWidth>0),true);
-      assert.equal(await page.locator('.signal-marker svg').count(),1);
+      assert.equal(await page.locator('.signal-token img').count(),1);
+      assert.match(await page.locator('.signal-brand').innerText(),/7DayZ/);
+      assert.match(await page.locator('.footer-brand').innerText(),/7DayZ/);
+      assert.match(await page.locator('#about').innerText(),/winner paid in SOL/);
+      assert.match(await page.locator('#roadmap').innerText(),/Staking\s+Coming Soon/);
+      assert.equal(await page.locator('.signal-token img').evaluate(el=>el.complete && el.naturalWidth>0),true);
+      assert.equal(await page.locator('#tokenomics img').getAttribute('src'),await page.locator('.signal-token img').getAttribute('src'));
       await page.evaluate(()=>document.fonts.ready);
       const hero = await page.evaluate(() => {
         const art=document.querySelector('.signal-art').getBoundingClientRect();
@@ -31,7 +37,7 @@ const target = process.env.SITE_URL || 'http://127.0.0.1:4173/';
           fits:r.left>=0 && r.right<=innerWidth, buttons:buttons.bottom<=innerHeight, font:document.fonts.check('80px "Pirata One"')};
       });
       assert.deepEqual(hero,{overlays:true,fits:true,buttons:true,font:true},'Signal Fire above-the-fold layout at '+width);
-      for(const [selector, anchor] of [['.signal-secondary','#about'],['.signal-dock a:nth-child(2)','#draws'],['.signal-dock a:nth-child(3)','#roadmap']]) {
+      for(const [selector, anchor] of [['.signal-token','#tokenomics'],['.signal-secondary','#about'],['.signal-dock a:nth-child(2)','#draws'],['.signal-dock a:nth-child(3)','#roadmap']]) {
         await page.locator(selector).click();
         assert.equal(new URL(page.url()).hash,anchor);
         assert.equal(await page.locator(anchor).evaluate(el=>el.getBoundingClientRect().bottom>0 && el.getBoundingClientRect().top<innerHeight),true);

@@ -1,8 +1,8 @@
-# 7DAYZ™ Launch Readiness Checklist
+# 7DayZ™ Launch Readiness Checklist
 
 ## Website
 - [x] Approved Signal Fire hero and preserved bento dashboard.
-- [x] Gold 7DAYZ branding and cinematic pirate visual language.
+- [x] Gold 7DayZ branding and cinematic pirate visual language.
 - [x] About, How to Join, Draws, Tokenomics, Stake & Earn, Roadmap, Treasury and Community sections.
 - [x] Responsive phone preview on desktop and responsive single-column mobile layout.
 - [x] Interactive Tuesday/Saturday selector.

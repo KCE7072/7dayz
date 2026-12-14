@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#25110c">
-  <meta name="description" content="7DAYZ is a pirate-inspired Solana community. Meet the crew, explore the draws and follow official updates.">
+  <meta name="description" content="Join the 7DayZ crew on Solana for a seven-day voyage, planned Tuesday and Saturday treasure draws, and the latest crew news.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="7DAYZ™ — Hold · Win · Repeat">
-  <meta property="og:description" content="Meet the 7DAYZ crew, explore the planned draws and get official news from the source.">
+  <meta property="og:title" content="7DayZ™ — Follow the Black Flag">
+  <meta property="og:description" content="Meet the 7DayZ crew, explore the planned draws and get official news from the source.">
   <meta property="og:image" content="./assets/crew-galleon.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <title>7DAYZ™ — Hold · Win · Repeat</title>
+  <title>7DayZ™ — Follow the Black Flag</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/fonts.css">
   <link rel="stylesheet" href="styles.css">
@@ -23,12 +23,12 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="site-shell">
     <header class="signal-header" id="home">
-      <a class="signal-brand" href="#home" aria-label="7DAYZ home">
+      <a class="signal-brand" href="#home" aria-label="7DayZ home">
         <svg class="signal-compass" viewBox="0 0 40 40" fill="none" aria-hidden="true">
           <circle cx="20" cy="20" r="14"/><path d="M20 1v38M1 20h38M10 10l20 20m0-20L10 30" opacity=".55"/>
           <path d="M20 5l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/><circle cx="20" cy="20" r="3" fill="currentColor"/>
         </svg>
-        <strong>7DAYZ<sup>™</sup></strong>
+        <strong>7DayZ<sup>™</sup></strong>
       </a>
       <nav class="signal-nav" aria-label="Main navigation">
         <a href="#about">The Crew</a><a href="#draws">Treasure Draws</a><a href="#roadmap">Roadmap</a>
@@ -41,7 +41,7 @@
       </div>
       <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
         <a href="#home">Home</a><a href="#about">About</a><a href="#join">How to Join</a>
-        <a href="#draws">Draws</a><a href="#tokenomics">Tokenomics</a><a href="#staking">The Next Chapter</a><a href="#roadmap">Roadmap</a>
+        <a href="#draws">Draws</a><a href="#tokenomics">Tokenomics</a><a href="#staking">Staking</a><a href="#roadmap">Roadmap</a>
         <a href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Join the Crew ↗</a>
       </nav>
     </header>
@@ -51,21 +51,23 @@
         <img src="./assets/crew-galleon.webp" width="828" height="895" alt="" fetchpriority="high">
       </div>
       <div class="signal-panels" aria-hidden="true"></div>
-      <div class="signal-marker" aria-hidden="true"><i data-lucide="compass"></i></div>
+      <a class="signal-token" href="#tokenomics" aria-label="See the 7DayZ token artwork">
+        <img src="./assets/7dayz-token-art.webp" width="600" height="600" alt="">
+      </a>
       <div class="signal-copy">
         <p class="signal-kicker">The signal is up</p>
         <h1 id="signal-title">Follow the<br>black flag.</h1>
-        <p class="signal-description">Find the crew, explore the draws and get official news straight from the source.</p>
+        <p class="signal-description">Seven days at sea. Two planned treasure draws. One crew riding out the storms on Solana.</p>
         <div class="signal-actions">
           <a class="signal-primary" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Join the Crew <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
-          <a class="signal-secondary" href="#about">Explore 7DAYZ <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg></a>
+          <a class="signal-secondary" href="#about">Explore 7DayZ <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg></a>
         </div>
       </div>
       <span class="signal-edge" aria-hidden="true">Black flag / Red sky</span>
       <div class="signal-aside"><strong>The signal station</strong><span>Official news lives on Telegram.</span></div>
     </section>
-    <nav class="signal-dock" aria-label="Explore 7DAYZ">
-      <a href="#about"><small aria-hidden="true">01</small><span><strong>The Crew</strong><span>Get to know 7DAYZ</span></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+    <nav class="signal-dock" aria-label="Explore 7DayZ">
+      <a href="#about"><small aria-hidden="true">01</small><span><strong>The Crew</strong><span>Get to know 7DayZ</span></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
       <a href="#draws"><small aria-hidden="true">02</small><span><strong>Treasure Draws</strong><span>Explore the draws</span></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
       <a href="#roadmap"><small aria-hidden="true">03</small><span><strong>Roadmap</strong><span>See the course ahead</span></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
     </nav>
@@ -75,8 +77,9 @@
         <section class="card about-card" id="about">
           <div class="about-copy">
             <span class="card-kicker">THE CREW'S STORY</span>
-            <h2>About 7DAYZ</h2>
-            <p>7DAYZ brings pirate lore to Solana. Meet the crew, follow the treasure-draw updates, and keep every chapter of the voyage in view.</p>
+            <h2>About <span class="mixed-brand">7DayZ</span></h2>
+            <p>We sail for seven days out at sea, wrestling the storms on the charts. The plan: drop anchor on Tuesdays and Saturdays for the Treasure Chest Draw, with one winner paid in SOL each time.</p>
+            <p>Our plan is to leave the liquidity pool untouched as we grow the token and the crew’s ecosystem.</p>
             <a class="small-gold-button" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Meet the Crew <i data-lucide="arrow-up-right"></i></a>
           </div>
           <div class="captain-image"><img src="./assets/captain.webp" alt="Pirate captain in a tricorn hat" loading="lazy"></div>
@@ -88,7 +91,7 @@
           <div class="join-list">
             <article class="join-row">
               <span class="step-number">1</span><i data-lucide="shopping-cart"></i>
-              <div><h3>Find the crew</h3><p>Start with the official 7DAYZ Telegram.</p></div>
+              <div><h3>Find the crew</h3><p>Start with the official 7DayZ Telegram.</p></div>
             </article>
             <article class="join-row">
               <span class="step-number">2</span><i data-lucide="layers-3"></i>
@@ -96,7 +99,7 @@
             </article>
             <article class="join-row">
               <span class="step-number">3</span><i data-lucide="trophy"></i>
-              <div><h3>Follow the voyage</h3><p>See where 7DAYZ is headed on the roadmap.</p></div>
+              <div><h3>Follow the voyage</h3><p>See where 7DayZ is headed on the roadmap.</p></div>
             </article>
           </div>
         </section>
@@ -105,7 +108,7 @@
           <div class="card-heading centered">
             <span class="card-kicker">THE TREASURE CALENDAR</span>
             <h2><span class="ornament">✧</span> Treasure Draws <span class="ornament">✧</span></h2>
-            <p>Explore the two planned draw days.<br>Get official updates from the crew.</p>
+            <p>Tuesdays and Saturdays are planned.<br>One SOL prize winner per draw under the planned format.</p>
           </div>
           <div class="draw-choice">
             <button class="draw-option active purple-option" type="button" data-draw="tuesday" aria-pressed="true">
@@ -127,8 +130,8 @@
           <div class="staking-copy">
             <span class="coming-badge">COMING SOON</span>
             <span class="card-kicker">THE NEXT CHAPTER</span>
-            <h2>The Next Chapter</h2>
-            <p>There’s more to the voyage. Follow the roadmap for the next chapter.</p>
+            <h2>Staking</h2>
+            <p>Take your share in the voyage. Staking rewards are planned, with terms and timing to be announced.</p>
           </div>
           <img class="staking-chest-image" src="./assets/staking.webp" alt="Treasure box filled with coins and jewels" loading="lazy">
           <a class="chapter-link" href="#roadmap">Explore the roadmap <i data-lucide="arrow-up-right"></i></a>
@@ -140,8 +143,8 @@
             <h2>Tokenomics</h2>
           </div>
           <div class="tokenomics-content">
-            <img class="token-medallion" src="./assets/medallion.webp" alt="Engraved gold pirate skull medallion" loading="lazy">
-            <div class="token-copy"><p>Get official 7DAYZ token information directly from the crew.</p><a href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Official updates <i data-lucide="arrow-up-right"></i></a></div>
+            <img class="token-medallion" src="./assets/7dayz-token-art.webp" width="600" height="600" alt="7DayZ treasure-draw campaign artwork" loading="lazy">
+            <div class="token-copy"><p>The crew’s original token artwork. Follow official updates for verified token and launch information.</p><a href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Official updates <i data-lucide="arrow-up-right"></i></a></div>
           </div>
         </section>
 
@@ -160,7 +163,7 @@
             </article>
             <article class="roadmap-stop">
               <span class="roadmap-node purple-node"><i data-lucide="gem"></i></span>
-              <strong>The Next Chapter</strong><small>Coming Soon</small><em>Future phase</em>
+              <strong>Staking</strong><small>Coming Soon</small><em>Planned rewards</em>
             </article>
             <article class="roadmap-stop">
               <span class="roadmap-node rose-node"><i data-lucide="compass"></i></span>
@@ -187,19 +190,19 @@
           <div class="community-art"><img src="./assets/community.webp" alt="Pirate ship sailing at golden hour" loading="lazy"></div>
           <div class="community-copy">
             <span class="card-kicker">ONE CREW. ONE VOYAGE.</span>
-            <h2>Join the 7DAYZ Crew</h2>
+            <h2>Join the <span class="mixed-brand">7DayZ</span> Crew</h2>
             <p>Be part of a growing pirate community on Solana.</p>
             <div class="social-links">
               <a href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer" aria-label="Official Telegram"><i data-lucide="send"></i></a>
             </div>
-            <span class="community-footnote">Official 7DAYZ Telegram</span>
+            <span class="community-footnote">Official 7DayZ Telegram</span>
           </div>
         </section>
 
         <footer class="dashboard-footer">
-          <a class="footer-brand" href="#home"><i data-lucide="crown"></i><strong>7DAYZ</strong></a>
+          <a class="footer-brand" href="#home"><i data-lucide="crown"></i><strong>7DayZ</strong></a>
           <nav aria-label="Footer navigation">
-            <a href="#home">Home</a><a href="#about">About</a><a href="#join">How to Join</a><a href="#draws">Draws</a><a href="#tokenomics">Tokenomics</a><a href="#staking">The Next Chapter</a><a href="#roadmap">Roadmap</a>
+            <a href="#home">Home</a><a href="#about">About</a><a href="#join">How to Join</a><a href="#draws">Draws</a><a href="#tokenomics">Tokenomics</a><a href="#staking">Staking</a><a href="#roadmap">Roadmap</a>
           </nav>
           <a class="footer-raydium" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Crew updates <i data-lucide="arrow-up-right"></i></a><a class="footer-raydium raydium-link" hidden>Raydium <i data-lucide="arrow-up-right"></i></a>
         </footer>
@@ -207,10 +210,10 @@
         <section class="faq-strip" id="faq">
           <div class="faq-heading"><span class="card-kicker">THE SHIP'S MANUAL</span><h2>Frequently Asked Questions</h2></div>
           <div class="faq-list">
-            <details><summary>What is 7DAYZ?<i data-lucide="plus"></i></summary><p>7DAYZ is a Solana community token project built around a pirate theme and a planned twice-weekly treasure draw.</p></details>
-            <details><summary>Where can I find draw rules?<i data-lucide="plus"></i></summary><p>Use the official 7DAYZ Telegram for current rules and eligibility information.</p></details>
+            <details><summary>What is 7DayZ?<i data-lucide="plus"></i></summary><p>7DayZ is a Solana community token project built around a pirate theme and a planned twice-weekly treasure draw.</p></details>
+            <details><summary>Where can I find draw rules?<i data-lucide="plus"></i></summary><p>Use the official 7DayZ Telegram for current rules and eligibility information.</p></details>
             <details><summary>When are the draws?<i data-lucide="plus"></i></summary><p>The planned schedule is Tuesday and Saturday. Check the official channel for specific dates and times.</p></details>
-            <details><summary>Is staking available?<i data-lucide="plus"></i></summary><p>No. The Next Chapter is coming soon. Do not use unofficial staking websites or approve unexpected wallet transactions.</p></details>
+            <details><summary>Is staking available?<i data-lucide="plus"></i></summary><p>No. Staking is coming soon; rewards, eligibility and terms have not been announced. Do not use unofficial staking websites or approve unexpected wallet transactions.</p></details>
           </div>
           <p class="risk-disclosure">Digital assets are volatile and you may lose the full value of your purchase. Holding does not guarantee a prize, profit or return. Draws and staking are subject to official rules, implementation and applicable law. Use official links only. Never share your recovery phrase or private keys.</p>
         </section>

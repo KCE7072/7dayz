@@ -6,3 +6,5 @@ The approved Signal Fire concept (02) was compared against rendered Chromium vie
 - Verified the hero's Explore link, the draw and roadmap shortcuts, the phone menu, draw selection, FAQ, and public-address-only connect/disconnect with a simulated Phantom provider.
 - The hero has no launch announcement box or countdown. Unconfigured market and treasury actions remain hidden. No production staking, prizes or verified draw outcomes were added.
 - Fonts, icons and WebP artwork are served locally.
+
+The 7DayZ brand update uses the supplied campaign artwork in the hero and Tokenomics. The original artwork's embedded lettering is unchanged; editable brand text uses 7DayZ. The draw format and liquidity approach are presented as project plans; staking is marked Coming Soon. No market, funds, payouts or staking integration was enabled.

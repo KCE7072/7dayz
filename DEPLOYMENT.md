@@ -1,4 +1,4 @@
-# Deploy 7DAYZ
+# Deploy 7DayZ
 
 ## Render (existing service)
 
