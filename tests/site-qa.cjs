@@ -22,8 +22,13 @@ const target = process.env.SITE_URL || 'http://127.0.0.1:4173/';
       assert.equal(await page.locator('.signal-token img').count(),1);
       assert.match(await page.locator('.signal-brand').innerText(),/7DayZ/);
       assert.match(await page.locator('.footer-brand').innerText(),/7DayZ/);
-      assert.match(await page.locator('#about').innerText(),/paid out to one winner in Sol/);
-      assert.match(await page.locator('#roadmap').innerText(),/Staking\s+Coming Soon/);
+      assert.match(await page.locator('#about').innerText(),/One winner is paid in SOL/);
+      assert.match(await page.locator('#roadmap').innerText(),/Staking[\s\S]+take your share in the boat[\s\S]+Coming Soon/);
+      assert.equal(await page.locator('#roadmap .roadmap-stop p').count(),4);
+      assert.equal(await page.locator('#roadmap .roadmap-status').count(),1);
+      for(const item of ['#about','#roadmap']) {
+        assert.equal(await page.locator(item).evaluate(el=>el.scrollHeight <= el.clientHeight+1 && el.scrollWidth <= el.clientWidth+1),true,'clipped content: '+item+' '+width);
+      }
       assert.equal(await page.locator('.signal-token img').evaluate(el=>el.complete && el.naturalWidth>0),true);
       assert.equal(await page.locator('#tokenomics img').getAttribute('src'),await page.locator('.signal-token img').getAttribute('src'));
       await page.evaluate(()=>document.fonts.ready);
