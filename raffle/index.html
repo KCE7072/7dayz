@@ -9,7 +9,7 @@
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="./raffle.css">
-<script type="module" src="./mint-check.mjs"></script>
+<script type="module" src="./holder-page.mjs"></script>
 </head>
 <body>
 <header class="mast"><a href="../" aria-label="7DayZ home">7DayZ</a><a href="../#draws">Back to Treasure Draws</a></header>
@@ -18,7 +18,20 @@
   <span class="eyebrow">7DayZ · The Captain’s Table</span>
   <h1 id="title">Treasure Draw</h1>
   <p>One eligible wallet. One SOL prize per draw.</p>
-  <span class="tag">First draw not yet announced</span> <a class="mint-jump" href="#mint-title">Check token CA</a>
+  <span class="tag">First draw not yet announced</span> <a class="mint-jump" href="#mint-title">Pick a holder</a>
+</section>
+<section class="panel mint-panel" aria-labelledby="mint-title">
+  <span class="eyebrow">03 · Look up a token</span>
+  <h2 id="mint-title">Pick a Random Holder</h2>
+  <p>Paste any Solana token CA to pick one wallet that currently holds it. No wallet connection needed.</p>
+  <form id="mint-form">
+    <label for="mint">Token CA / mint address</label>
+    <input id="mint" required maxlength="44" placeholder="Paste the full Solana mint" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button id="check-mint" class="action" type="submit">Pick random holder</button>
+  </form>
+  <p id="mint-result" role="status"></p>
+  <div id="holder-card" hidden><strong>Selected holder</strong><br><a id="holder-address" target="_blank" rel="noopener noreferrer"></a></div>
+  <p class="holder-note">This is a holder lookup, not an official draw result or payout.</p>
 </section>
 <div class="panels">
 <section class="panel" aria-labelledby="eligibility-title">
@@ -35,17 +48,7 @@
   <a class="action" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Official Telegram announcements <span aria-hidden="true">↗</span></a>
 </section>
 </div>
-<section class="panel mint-panel" aria-labelledby="mint-title">
-  <span class="eyebrow">03 · Look up a token</span>
-  <h2 id="mint-title">Check a Solana mint address</h2>
-  <p>Paste the full token CA (mint address), not the pool address. This read-only lookup checks the address on Solana. It does not register the token for the draw.</p>
-  <form id="mint-form">
-    <label for="mint">Token CA / mint address</label>
-    <input id="mint" required maxlength="44" placeholder="Paste the full Solana mint" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <button id="check-mint" class="action" type="submit">Check mint</button>
-  </form>
-  <p id="mint-result" role="status"></p>
-</section>
+
 </main>
 </body>
 </html>
