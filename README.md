@@ -26,3 +26,7 @@ The homepage links directly to the official Telegram channel and has no launch c
 Leave `raydiumUrl`, `tokenMint` and `treasuryAddress` blank until verified. Raydium links require a Raydium HTTPS URL. The treasury view links to the configured address on Solscan; it does not fetch or infer balances, transactions or payout history. The Telegram link is the official channel supplied by the owner. Other socials remain unavailable until official URLs exist.
 
 Phantom connects only to display the public address and can disconnect. The site neither requests signatures, transactions or seed phrases, nor runs staking or prize distribution. Do not put secrets in config files. Running a production draw or staking program requires separate documented rules, supported infrastructure and approvals. See [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md).
+
+## Treasure Draw rehearsal
+
+The unlisted `/raffle/` preview checks a Solana mint and rehearses wallet selection without prizes or payments. See [RAFFLE.md](RAFFLE.md) for data requirements, snapshot preparation and activation gates.
