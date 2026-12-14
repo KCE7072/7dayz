@@ -28,3 +28,18 @@ The homepage links to the public page at `/raffle/`. It shows eligibility and re
 - Treat insufficient data, incomplete indexing and RPC failures as blockers; never draw from a partial roster or substitute the 20-largest-accounts endpoint.
 
 References: [Solana getProgramAccounts](https://solana.com/developers/docs/rpc/http/getprogramaccounts), [Raydium API](https://docs.raydium.io/raydium/protocol/developers/api).
+
+## Team-only wallet picker
+
+On the public page, **Check mint** sends the public token address to PublicNode for a read-only verification. It does not set the official mint or allow visitors to choose a winner.
+
+On the team computer, after reviewing the finalized snapshot and published eligibility rules, run these commands with the exact same file and mint both times:
+
+```sh
+node scripts/pick-raffle-wallet.mjs prepare MINT roster.json
+node scripts/pick-raffle-wallet.mjs draw MINT roster.json DRAW-ID ROSTER-SHA256
+```
+
+The first command hashes the sorted, unique eligible wallets alongside the mint and cutoff slot. Record that hash before the draw. The second command checks the hash, selects one eligible wallet with Node’s unbiased cryptographic random integer generator, and records the result before printing it. It refuses to reuse a draw ID in the same ledger. Use one designated team computer and a durable ledger (`~/.7dayz-draws` by default, configurable via `RAFFLE_LEDGER_DIR`). Do not delete or move that ledger between attempts. A crash after reservation requires review, not a reroll. The local ledger is not a hosted admin account, a cross-device lock, or independent proof of fairness.
+
+The picker cannot independently validate a purchase export. Do not select or announce a live winner until the team verifies the official mint, qualifying Raydium pool, first cutoff and complete purchase/holder data. No payouts are made by the picker.
