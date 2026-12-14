@@ -1,6 +1,6 @@
 # 7DayZ treasure draw rehearsal
 
-Open `/raffle/` on the existing site. The preview isn't linked from the homepage and is marked noindex; it is not an admin access control. The mint check is read-only and verifies an initialized mainnet SPL/Token-2022 mint, not that it belongs to 7DayZ or that Raydium has launched it. No wallet connection, payments, official results, or scheduling is enabled.
+Open `/raffle/` on the existing site. The preview isn't linked from the homepage and is marked noindex; it is not an admin access control. The mint check sends only the entered public address to PublicNode’s mainnet RPC and is read-only and verifies an initialized mainnet SPL/Token-2022 mint, not that it belongs to 7DayZ or that Raydium has launched it. No wallet connection, payments, official results, or scheduling is enabled.
 
 ## Scan holders and rehearse with a real-data export
 

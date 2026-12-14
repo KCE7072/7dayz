@@ -27,7 +27,7 @@ byId('mint-form').addEventListener('submit', async e => {
   verify.disabled = true;
   mintStatus.textContent = 'Checking the mint on Solana mainnet…';
   try {
-    const res = await fetch('https://api.mainnet-beta.solana.com', {
+    const res = await fetch('https://solana-rpc.publicnode.com/', {
       method:'POST', headers:{'Content-Type':'application/json'}, signal:AbortSignal.timeout(12000),
       body: JSON.stringify({jsonrpc:'2.0', id:1, method:'getAccountInfo',
         params:[address, {encoding:'jsonParsed', commitment:'finalized'}]})
