@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#100e0b">
-<title>Treasure Draw Preview | 7DayZ</title>
+<meta name="description" content="The 7DayZ Treasure Draw. Check draw announcements, eligibility and official results.">
+<title>Treasure Draw | 7DayZ</title>
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="./raffle.css">
-<script type="module" src="./raffle.mjs"></script>
 </head>
 <body>
 <header class="mast"><a href="../" aria-label="7DayZ home">7DayZ</a><a href="../#draws">Back to Treasure Draws</a></header>
@@ -17,33 +16,24 @@
 <section class="hero" aria-labelledby="title">
   <span class="eyebrow">7DayZ · The Captain’s Table</span>
   <h1 id="title">Treasure Draw</h1>
-  <p>One eligible wallet. One draw.</p>
-  <span class="tag">TEST MODE · NO PRIZES</span>
+  <p>One eligible wallet. One SOL prize per draw.</p>
+  <span class="tag">First draw not yet announced</span>
 </section>
 <div class="panels">
-<section class="panel" aria-labelledby="mint-title">
-  <span class="eyebrow">01 · Launch setup</span>
-  <h2 id="mint-title">Check a token mint</h2>
-  <p>Paste the Solana token mint address, not the Raydium pool address. This check doesn’t make it the official 7DayZ token.</p>
-  <form id="mint-form">
-    <label for="mint">Solana mint address</label>
-    <input id="mint" name="mint" required maxlength="44" placeholder="Paste the mint address" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <button id="verify" type="submit">Check on Solana</button>
-  </form>
-  <p id="mint-status" class="status" role="status">No official mint is configured for this preview.</p>
+<section class="panel" aria-labelledby="eligibility-title">
+  <span class="eyebrow">01 · Eligibility</span>
+  <h2 id="eligibility-title">Buy and hold</h2>
+  <p>The draw is designed for wallets that bought 7DayZ through the eligible Raydium pool and still hold the token at the cutoff. Each qualifying wallet gets one entry. A transfer or airdrop alone is not a qualifying buy.</p>
+  <p>Wait for the official pool and cutoff announcement before relying on a purchase for entry.</p>
 </section>
-<section class="panel" aria-labelledby="draw-title">
-  <span class="eyebrow">02 · Rehearsal</span>
-  <h2 id="draw-title">Test the draw</h2>
-  <p>Try the sample roster, or load a local snapshot. One entry per wallet that appears in both the Raydium buyer list and the holders list.</p>
-  <div class="actions"><button id="sample" type="button">Load sample roster</button>
-  <label class="file">Import snapshot <input id="snapshot" type="file" accept=".json,application/json"></label></div>
-  <p id="roster-status" class="status" role="status">No roster loaded.</p>
-  <button id="draw" type="button" class="primary" disabled>Run test draw</button>
-  <output id="result" aria-live="polite"></output>
+<section class="panel" aria-labelledby="results-title">
+  <span class="eyebrow">02 · The draw ledger</span>
+  <h2 id="results-title">Official results</h2>
+  <p>Draws are planned for Tuesdays and Saturdays. No winner has been announced yet.</p>
+  <p>The 7DayZ team handles SOL payouts directly. This page never asks you to connect a wallet, sign a transaction, or pay to claim a prize.</p>
+  <a class="action" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Official Telegram announcements <span aria-hidden="true">↗</span></a>
 </section>
 </div>
-<p class="note">This preview cannot run an official draw, announce a winner, or transfer SOL. Imported data stays in this page and is not independently verified.</p>
 </main>
 </body>
 </html>

@@ -27,6 +27,6 @@ Leave `raydiumUrl`, `tokenMint` and `treasuryAddress` blank until verified. Rayd
 
 Phantom connects only to display the public address and can disconnect. The site neither requests signatures, transactions or seed phrases, nor runs staking or prize distribution. Do not put secrets in config files. Running a production draw or staking program requires separate documented rules, supported infrastructure and approvals. See [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md).
 
-## Treasure Draw rehearsal
+## Treasure Draw
 
-The unlisted `/raffle/` preview checks a Solana mint and rehearses wallet selection without prizes or payments. See [RAFFLE.md](RAFFLE.md) for data requirements, snapshot preparation and activation gates.
+The homepage links to the public [Treasure Draw page](raffle/). It shows eligibility and draw status without a public draw or payout control. See [RAFFLE.md](RAFFLE.md) for launch gates and the operator snapshot tool.

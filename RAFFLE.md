@@ -1,8 +1,8 @@
-# 7DayZ treasure draw rehearsal
+# 7DayZ Treasure Draw
 
-Open `/raffle/` on the existing site. The preview isn't linked from the homepage and is marked noindex; it is not an admin access control. The mint check sends only the entered public address to PublicNode’s mainnet RPC and is read-only and verifies an initialized mainnet SPL/Token-2022 mint, not that it belongs to 7DayZ or that Raydium has launched it. No wallet connection, payments, official results, or scheduling is enabled.
+The homepage links to the public page at `/raffle/`. It shows eligibility and results status. It has no public picker, upload, wallet connection, transaction signing, or payment controls. Prizes are paid separately by the 7DayZ team.
 
-## Scan holders and rehearse with a real-data export
+## Prepare a real-data eligibility snapshot
 
 1. Verify the **official mint**, funded Raydium pool address and launch slot. A Raydium pool address is not the mint.
 2. Obtain a **finalized, complete** Raydium buy export from a trusted Solana transaction indexer. Include only successful qualifying swaps into the mint, not token transfers, liquidity deposits, sells or airdrops. Resolve the receiving wallet owner, not its token account or the transaction fee payer. Example shape (angle-bracket strings are placeholders):
@@ -18,7 +18,7 @@ Open `/raffle/` on the existing site. The preview isn't linked from the homepage
    ```
 
    The helper queries finalized token accounts, sums balances by owner using integers, filters out purchase rows after the holder slot, and checks classic SPL balances against reported supply. Supply reconciliation is a sanity check, not proof of indexer coverage or an atomic supply read. Token-2022 extensions can affect holder accounting; verify coverage with the provider before using a Token-2022 launch. The tool accepts externally verified purchase rows; it **does not index or independently verify purchase history**. It cannot show whether a remaining balance consists of the originally acquired units or whether it was held continuously.
-4. Check the same mint on the raffle page and import `roster.json`. A positive balance and a purchase row yield one entry per owner, except excluded addresses. The roster is processed locally. The test draw uses browser cryptographic randomness without modulo bias, but page reloads can rerun it: it is **not** an official drawing mechanism.
+4. Review and reconcile the export before any official drawing. Do not distribute the raw operator file as an official result. One owner is eligible only when its positive finalized holdings match a qualifying buy and it is not excluded.
 
 ## Production activation checklist
 

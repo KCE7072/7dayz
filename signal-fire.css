@@ -146,3 +146,9 @@ html { scroll-padding-top: 20px; }
   .roadmap-card .roadmap-stop { grid-template-columns:24px minmax(0,1fr); gap:7px; }
   .roadmap-card .roadmap-node { width:24px; height:24px; }
 }
+
+/* Public Treasure Draw link */
+.draw-page-link{display:flex;justify-content:center;align-items:center;gap:9px;min-height:44px;margin-top:12px;padding:9px 12px;color:#f5d693;background:#23190e;border:1px solid #86632f;font-size:13px;font-weight:700;text-align:center;text-decoration:none}
+.draw-page-link:hover{background:#3a2b15;border-color:#edc77d}
+.draw-page-link:focus-visible{outline:2px solid #ffe4a7;outline-offset:3px}
+.draw-page-link svg{width:16px;height:16px;flex:none}
