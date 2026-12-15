@@ -1,7 +1,7 @@
 # 7DayZ Treasure Draw
 
 - Public: `/raffle/`. Paste the official token CA to see published winners only. No public picker, signing, payment or wallet connection.
-- Crew: `/admin/`. Enter the crew password, lock the reviewed roster, pick once, and publish after reviewing the winning address. No payout automation.
+- Crew: `/admin/`. Enter the crew password and upload a clear JPG or PNG showing the full token CA. The portal reads the CA and, after the configured cutoff, locks the roster only from its connected eligibility source. Pick once, then publish after reviewing the winning address. No payout automation.
 - The public site stays on its existing Render Static Site. The Node draw API is separate and only allows the configured browser origins. Postgres stores the locked roster, picked winner and publication state across restarts.
 
 ## Enable the crew dashboard
@@ -16,6 +16,8 @@ Before activating draws, confirm the official Solana mint, timezone, cutoff (HH:
 
 One entry per buyer wallet with a positive balance at the announced cutoff, excluding vaults, treasury and other ineligible owners. Transfers and airdrops alone do not qualify. Use a trusted transaction indexer with complete finalized successful swap coverage, including direct fills and aggregator routes on all supported Solana venues. Verify the mint, fill recipient owner, and exact historical holder snapshot at the finalized cutoff slot. Do not substitute Raydium-only exports, recent balances, 20-largest accounts, partial pages or guessed winners. Only lock a reviewed snapshot. The dashboard does not fetch or certify complete purchase or historical balance data; its RPC check validates that the submitted slot was finalized near the cutoff, not the roster contents. The operator must independently verify the exact slot, supply reconciliation, and source completeness.
 
-The upload is the version 1 snapshot (mint, slot, buyers, holders with wallet and integer-string amount, excluded) plus `drawDate` (YYYY-MM-DD), `cutoffUnix` (seconds), `coverage: "reviewed-finalized-multi-venue"`, and a private `sourceReference` for the reviewed export. The existing `scripts/raffle-snapshot.mjs` reads *current* finalized accounts, not exact historical holdings, and does not independently verify purchase history. It is a preparation aid, not authority for a production snapshot.
+Screenshots are processed in memory on the draw API and are not retained. OCR identifies the token address, not the eligible wallets. The screenshot form never accepts JSON or trusts wallet lists shown in an image.
+
+Configure a trusted HTTPS snapshot endpoint with `DRAW_SNAPSHOT_SOURCE_URL` and optional `DRAW_SNAPSHOT_SOURCE_TOKEN`; the API requests the exact mint, draw date and cutoff via `mint`, `date` and `cutoffUnix` query parameters. The response is the version 1 snapshot (mint, slot, buyers, holders with wallet and integer-string amount, excluded) plus `drawDate` (YYYY-MM-DD), `cutoffUnix` (seconds), `coverage: "reviewed-finalized-multi-venue"`, and a private `sourceReference` for the reviewed export. The existing `scripts/raffle-snapshot.mjs` reads *current* finalized accounts, not exact historical holdings, and does not independently verify purchase history. It is a preparation aid, not authority for a production snapshot.
 
 The roster is hashed before the pick. Postgres row locking and one dated record prevent rerolls and concurrent duplicate draws. The server uses unbiased Node cryptographic randomness. This is not independent, publicly verifiable randomness. If the operator’s published rules require independently verifiable randomness, add it before activation. Don't delete ledger rows to rerun a draw. Back up the database and retain reviewed snapshot evidence privately.

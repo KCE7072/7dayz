@@ -4,17 +4,24 @@ import {readFile} from 'node:fs/promises';
 import pg from 'pg';
 import {isAddress} from '../raffle/core.mjs';
 import {Problem,schedule,checkRoster,validWindow} from './rules.mjs';
+import {screenshotBytes,findMint,readScreenshot,maxImageBytes} from './screenshot.mjs';
 const schema=await readFile(new URL('./schema.sql',import.meta.url),'utf8');
 const digest=value=>createHash('sha256').update(value).digest();
 const key=value=>digest(value).toString('hex');
-const allowedMethods=new Set(['GET /healthz','GET /v1/winners','POST /v1/login','POST /v1/logout','GET /v1/draws','POST /v1/prepare','POST /v1/draw','POST /v1/publish']);
+const allowedMethods=new Set(['GET /healthz','GET /v1/winners','POST /v1/login','POST /v1/logout','GET /v1/draws','POST /v1/prepare-screenshot','POST /v1/draw','POST /v1/publish']);
 const visible='draw_date::text AS date, mint, cutoff_at, cutoff_slot::text AS slot, roster_hash, jsonb_array_length(eligible_wallets) AS eligible, winner, picked_at, published_at';
 const storageMissing=()=>new Problem(503,'The draw ledger is not connected.');
 
-export function makeApi(env=process.env,{clock=()=>new Date(),fetcher=fetch,db=env.DATABASE_URL?new pg.Pool({connectionString:env.DATABASE_URL,max:4,connectionTimeoutMillis:5500,statement_timeout:12000}):null}={}){
+export function makeApi(env=process.env,{clock=()=>new Date(),fetcher=fetch,ocr=readScreenshot,db=env.DATABASE_URL?new pg.Pool({connectionString:env.DATABASE_URL,max:4,connectionTimeoutMillis:5500,statement_timeout:12000}):null}={}){
   const origins=new Set((env.ALLOWED_ORIGINS||'').split(',').map(v=>v.trim()).filter(Boolean));
   const pw=typeof env.DRAW_ADMIN_PASSWORD==='string'&&env.DRAW_ADMIN_PASSWORD.length>=20?digest(env.DRAW_ADMIN_PASSWORD):null;
   const rules=validWindow(env);
+  const official=isAddress(env.OFFICIAL_MINT)?env.OFFICIAL_MINT:null;
+  let snapshotSource;
+  try{
+    const source=new URL(env.DRAW_SNAPSHOT_SOURCE_URL);
+    if(source.protocol==='https:'&&!source.username&&!source.password&&!source.hash)snapshotSource=source;
+  }catch{}
   const sessions=new Map();
   const loginTimes=[];
   let initialization;
@@ -106,19 +113,39 @@ export function makeApi(env=process.env,{clock=()=>new Date(),fetcher=fetch,db=e
       if(path==='/v1/draws'){
         const day=rules?schedule(now,rules.zone,rules.cutoff):null;
         const {rows}=await ledger.query('SELECT '+visible+' FROM treasure_draws ORDER BY draw_date DESC LIMIT 20');
-        return reply(res,200,{draws:rows,day,enabled:!!rules,zone:rules?.zone,cutoff:rules?.cutoff});
+        return reply(res,200,{draws:rows,day,enabled:!!rules&&!!snapshotSource,zone:rules?.zone,cutoff:rules?.cutoff});
       }
-      if(path==='/v1/prepare'){
-        const {mint,snapshot}=await body(req,9*1024*1024);
-        const day=requireOpen(now,mint);
+      if(path==='/v1/prepare-screenshot'){
+        const {image}=await body(req,Math.ceil(maxImageBytes/3)*4+1024);
+        const mint=findMint(await ocr(screenshotBytes(image)),official);
+        if(!rules||!snapshotSource)return reply(res,200,{mint,prepared:false,message:'Address read. Draw setup is incomplete: the official CA, cutoff and verified eligibility source must be connected.'});
+        const day=schedule(now,rules.zone,rules.cutoff);
+        if(!day.open)return reply(res,200,{mint,prepared:false,message:'Official CA matched. The roster can only be locked on a draw day after the cutoff.'});
         const when=Math.floor(now.getTime()/60000)*60-day.elapsed*60;
+        const endpoint=new URL(snapshotSource);
+        endpoint.searchParams.set('mint',mint);
+        endpoint.searchParams.set('date',day.day);
+        endpoint.searchParams.set('cutoffUnix',String(when));
+        let snapshot;
+        try{
+          const response=await fetcher(endpoint,{redirect:'error',headers:{Accept:'application/json',...(env.DRAW_SNAPSHOT_SOURCE_TOKEN?{Authorization:'Bearer '+env.DRAW_SNAPSHOT_SOURCE_TOKEN}:{})},signal:AbortSignal.timeout(10000)});
+          if(!response.ok||!response.body)throw Error();
+          let size=0;
+          const chunks=[];
+          for await(const chunk of response.body){
+            size+=chunk.length;
+            if(size>9*1024*1024)throw Error();
+            chunks.push(chunk);
+          }
+          snapshot=JSON.parse(Buffer.concat(chunks).toString());
+        }catch{throw new Problem(503,'The verified eligibility source could not confirm this draw. No roster was locked.');}
         const {entries,slot,hash}=checkRoster(snapshot,mint,day.day,when);
         const [time,finalized]=await Promise.all([rpc('getBlockTime',[slot]),rpc('getSlot',[{commitment:'finalized'}])]);
         if(!Number.isSafeInteger(finalized)||slot>finalized||!Number.isSafeInteger(time)||time>when||time<when-90)
           throw new Problem(422,'The snapshot slot is not finalized at the configured cutoff.');
         const {rows}=await ledger.query('INSERT INTO treasure_draws (draw_date,mint,cutoff_at,cutoff_slot,roster_hash,eligible_wallets,source_reference) VALUES ($1,$2,to_timestamp($3),$4,$5,$6,$7) ON CONFLICT (draw_date) DO NOTHING RETURNING '+visible,[day.day,mint,when,slot,hash,JSON.stringify(entries),snapshot.sourceReference]);
         if(!rows.length)throw new Problem(409,'A snapshot is already locked for this draw. Refresh the ledger.');
-        return reply(res,201,{draw:rows[0]});
+        return reply(res,201,{mint,prepared:true,draw:rows[0]});
       }
       if(path==='/v1/draw'){
         const {mint,date,hash}=await body(req);

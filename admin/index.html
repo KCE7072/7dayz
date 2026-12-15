@@ -37,16 +37,19 @@
     <div class="grid">
       <section class="panel">
         <span class="eyebrow">01 / Prepare</span>
-        <h2>Lock the roster</h2>
-        <p>Import the verified snapshot for this draw. Each wallet that bought and still held at the cutoff gets one entry.</p>
+        <h2>Upload a screenshot</h2>
+        <p>Make sure the full 7DayZ token CA is visible. We read the address from the image and check eligibility separately.</p>
         <form id="prepare-form">
-          <label for="mint">Official token CA</label>
-          <input id="mint" required maxlength="44" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="Paste the official 7DayZ mint">
-          <label for="snapshot">Verified eligibility snapshot</label>
-          <input id="snapshot" type="file" accept=".json,application/json" required>
-          <label class="checkbox"><input id="reviewed" type="checkbox" required> I reviewed the complete purchase and holder data for this cutoff.</label>
-          <button class="primary" id="prepare-btn" type="submit" disabled>Lock eligibility</button>
+          <label for="snapshot">Token screenshot</label>
+          <input id="snapshot" type="file" accept="image/png,image/jpeg" required aria-describedby="screenshot-help">
+          <small id="screenshot-help">JPG or PNG · Up to 5 MB · One screenshot at a time</small>
+          <button class="primary" id="prepare-btn" type="submit">Read screenshot</button>
         </form>
+        <div id="image-result" class="record image-result" hidden>
+          <h3>Address found</h3>
+          <p><code id="image-address"></code></p>
+          <p id="image-message" role="status"></p>
+        </div>
       </section>
       <section class="panel">
         <span class="eyebrow">02 / Pick &amp; publish</span>

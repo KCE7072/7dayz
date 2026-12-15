@@ -29,4 +29,4 @@ Phantom connects only to display the public address and can disconnect. The site
 
 ## Treasure Draw
 
-The homepage links to the public [Treasure Draw page](raffle/). It looks up published winners by token CA and never draws or pays out. The password-protected [crew dashboard](admin/) uses a separate Node API and Postgres ledger to lock a verified eligibility snapshot, pick once and publish after review. See [RAFFLE.md](RAFFLE.md) for setup and launch requirements.
+The homepage links to the public [Treasure Draw page](raffle/). It looks up published winners by token CA and never draws or pays out. The password-protected [crew dashboard](admin/) accepts a screenshot of the full token CA; its Node API uses a verified eligibility source and Postgres ledger to lock the roster, then the crew picks once and publishes after review. See [RAFFLE.md](RAFFLE.md) for setup and launch requirements.

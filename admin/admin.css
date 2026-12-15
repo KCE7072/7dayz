@@ -17,3 +17,5 @@ button{background:#171717;color:var(--gold);cursor:pointer;border:1px solid var(
 :focus-visible{outline:2px solid #ffe2a6;outline-offset:3px}.actions{display:flex;gap:8px;flex-wrap:wrap}
 .record{margin-top:10px;border:1px solid #554b3b;padding:13px;background:#101316}.record *{overflow-wrap:anywhere}.record h3{margin:0}.record p{font-size:.86rem;margin:5px 0 10px}.record small{display:block;color:var(--subtle);font-size:.76rem}.record code{color:var(--gold);font-size:.85rem}.status{padding:13px;border:1px solid var(--border);background:#15191c}.status:empty{display:none}.status.error{color:#ffc0aa}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{display:grid;align-items:start}}
+
+#screenshot-help{color:var(--subtle);font-size:.78rem;padding-bottom:8px}.image-result{margin-top:16px}
