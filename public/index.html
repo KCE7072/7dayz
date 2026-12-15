@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Cash Rain · Private Ledger</title><link rel="stylesheet" href="/ledger.css?v=3"><script type="module" src="/view.mjs?v=3"></script></head>
-<body><header class="top wrap"><div class="brand"><span class="mark" aria-hidden="true">◇</span><div><strong>Cash Rain Ledger</strong><small>PRIVATE OPERATIONS</small></div></div><div class="nav-actions"><span class="pill">WAT · UTC+1</span><button id="logout" type="button" hidden>Sign out</button></div></header><main class="wrap">
+<meta name="robots" content="noindex,nofollow"><title>The Grind Ledger · Private Portal</title><link rel="icon" href="/grind-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/ledger.css?v=4"><script type="module" src="/view.mjs?v=4"></script></head>
+<body><header class="top wrap"><div class="brand"><img class="brand-mark" src="/grind-mark.svg" alt="" width="44" height="44"><div><strong>The Grind Ledger</strong><small>PRIVATE OPERATIONS</small></div></div><div class="nav-actions"><span class="pill">WAT · UTC+1</span><button id="logout" type="button" hidden>Sign out</button></div></header><main class="wrap">
 <section id="login" class="panel login"><span class="kicker">Private access</span><h2>Unlock your ledger</h2><p>Sign in with the ledger password, not your betting-site password.</p>
 <form id="login-form"><label>Ledger password<input autocomplete="current-password" type="password" name="password" maxlength="256" required></label><button class="primary" type="submit">Open ledger</button></form><p class="feedback error" id="login-note" role="status"></p></section>
 
@@ -12,7 +12,7 @@
 <div id="balances"></div>
 <p class="hint">Totals cover saved records only. Deposits and withdrawals count completed entries. A dash means no value was recorded.</p>
 </section>
-<section class="panel session"><div class="section-top"><div><span class="kicker">02 / SESSION LOG</span><h2>Daily check-ins</h2></div><label>Session date (WAT)<input id="check-day" type="date"></label></div><p class="hint session-hint">Three manual checks per account. A session is complete after all three checks are logged for every account.</p><div id="check-summary" class="check-summary"></div></section>
+<section class="panel session"><div class="section-top"><div><span class="kicker">02 / SESSION LOG</span><h2>Daily check-ins</h2></div><label>Session date (WAT)<input id="check-day" type="date"></label></div><p class="hint session-hint">Tap any numbered check to log or correct it. A session is complete after all three checks are logged for every account.</p><div id="check-summary" class="check-summary"></div></section>
 <section class="panel wide"><div class="filter-row"><div><span class="kicker">03 / HISTORY</span><h2>Transaction ledger</h2></div><div class="tabs" aria-label="History type"><button type="button" id="deposit-tab" aria-pressed="true">Deposits</button><button type="button" id="withdrawal-tab" aria-pressed="false">Withdrawals</button></div></div>
 <div id="history"></div><div class="pagination" id="pages" hidden><button type="button" id="prev">Previous</button><span id="page"></span><button type="button" id="next">Next</button></div>
 </section>

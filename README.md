@@ -16,3 +16,5 @@ A future read-only collector needs a reliably verifiable wallet history view (in
 - The ledger is manual. Session slots do not trigger reminders, account logins, claims, deposits, wagers or withdrawals.
 
 Optional displayed rewards are recorded separately from verified cash or withdrawals. The session total uses the latest supplied claimed reward per account, never a sum of repeated sightings.
+
+Tap any numbered check in the dashboard to open its editable outcome and displayed reward directly. The portal remains manual; there is no scheduled login or claim worker.

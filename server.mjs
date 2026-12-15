@@ -5,7 +5,7 @@ import pg from 'pg';
 import {alias,balance,transaction,observations,units,observed} from './validate.mjs';
 const schema=await readFile(new URL('./schema.sql',import.meta.url),'utf8');
 const assets={};
-for(const [path,file,type] of [['/','index.html','text/html'],['/ledger.css','ledger.css','text/css'],['/view.mjs','view.mjs','text/javascript']])assets[path]=[await readFile(new URL('./public/'+file,import.meta.url)),type];
+for(const [path,file,type] of [['/','index.html','text/html'],['/ledger.css','ledger.css','text/css'],['/view.mjs','view.mjs','text/javascript'],['/grind-mark.svg','grind-mark.svg','image/svg+xml']])assets[path]=[await readFile(new URL('./public/'+file,import.meta.url)),type];
 const secretHash=x=>createHash('sha256').update(x).digest();
 class Fail extends Error{constructor(status,message){super(message);this.status=status;}}
 export function makeServer(env=process.env,{secure=true,db=env.DATABASE_URL?new pg.Pool({connectionString:env.DATABASE_URL,max:4,connectionTimeoutMillis:6000,statement_timeout:10000}):null}={}){

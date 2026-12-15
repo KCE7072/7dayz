@@ -95,11 +95,20 @@ function renderChecks(){
       const outcome=document.createElement('span');outcome.textContent=status?outcomes[status]:'Not started';outcome.dataset.outcome=status;
       line.append(label,outcome);li.append(line);
       for(const step of [1,2,3]){
-        const r=checks.find(x=>Number(x.checkpoint)===step), mark=document.createElement('span');
+        const r=checks.find(x=>Number(x.checkpoint)===step), mark=document.createElement('button');
+        mark.type='button';
         mark.textContent=r?'✓':step;
         mark.title='Check '+step+': '+(r?outcomes[r.outcome]+' · '+wat.format(new Date(r.logged_at))+' WAT':'Not logged');
-        mark.setAttribute('aria-label',mark.title);
+        mark.setAttribute('aria-label',name(g.id)+' · '+slots[slot]+' WAT · '+mark.title);
         if(r)mark.dataset.outcome=r.outcome;
+        mark.addEventListener('click',()=>{
+          $('manage').open=true;
+          const f=checkForm.elements;
+          f.account.value=g.id;f.slot.value=slot;f.checkpoint.value=String(step);
+          f.outcome.value=r?.outcome??'no-claim';
+          rewardState();reward.value=moneyField(r?.reward_kobo);
+          checkForm.querySelector('[name=outcome]').focus();
+        });
         stages.append(mark);
       }
       li.append(stages);
