@@ -13,3 +13,17 @@ CREATE TABLE IF NOT EXISTS ledger_history (
   PRIMARY KEY (account,id)
 );
 CREATE INDEX IF NOT EXISTS ledger_history_filter ON ledger_history(account,side,occurred_at DESC);
+
+CREATE TABLE IF NOT EXISTS ledger_profiles (
+  account text PRIMARY KEY CHECK (account ~ '^CR-[0-9]{2,3}$'),
+  phone_tail text NOT NULL CHECK (phone_tail ~ '^[0-9]{4}$')
+);
+CREATE TABLE IF NOT EXISTS ledger_checkins (
+  account text NOT NULL CHECK (account ~ '^CR-[0-9]{2,3}$'),
+  day date NOT NULL,
+  slot text NOT NULL CHECK (slot IN ('14','17','20')),
+  outcome text NOT NULL CHECK (outcome IN ('claimed','no-claim','blocked')),
+  logged_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY(account,day,slot)
+);
+CREATE INDEX IF NOT EXISTS ledger_checkins_day ON ledger_checkins(day DESC);

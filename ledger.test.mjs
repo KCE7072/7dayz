@@ -13,7 +13,8 @@ test('precision, alias validation and idempotent history keys',()=>{
 });
 test('unauthorized and cross-origin ledger requests are denied',async t=>{
  const pw='local-fixture-passphrase-only';
- const db={query:async()=>({rows:[]})};
+ const calls=[];
+ const db={query:async(sql,args)=>{calls.push({sql,args});return {rows:[],rowCount:1};}};
  const app=makeServer({LEDGER_PASSWORD:pw},{secure:false,db});app.listen(0,'127.0.0.1');t.after(()=>app.close());await once(app,'listening');
  const base='http://127.0.0.1:'+app.address().port;
  assert.equal((await fetch(base+'/api/ledger')).status,401);
@@ -22,8 +23,17 @@ test('unauthorized and cross-origin ledger requests are denied',async t=>{
  const login=await request('/api/login',{password:pw});assert.equal(login.status,200);
  const header=login.headers.get('set-cookie');assert.match(header,/HttpOnly/);assert.match(header,/SameSite=Strict/);
  const cookie=header.split(';')[0];
- assert.deepEqual(await (await fetch(base+'/api/ledger',{headers:{cookie}})).json(),{accounts:[],balances:[],totals:[],history:[],more:false});
+ assert.deepEqual(await (await fetch(base+'/api/ledger',{headers:{cookie}})).json(),{accounts:[],profiles:[],checks:[],balances:[],totals:[],history:[],more:false});
  assert.equal((await request('/api/balance',{account:'07087654321'},base,cookie)).status,422);
+ const day=new Date(Date.now()+3600e3).toISOString().slice(0,10);
+ assert.equal((await request('/api/profile',{account:'CR-01',phone_tail:'07087654321'},base,cookie)).status,422);
+ assert.equal((await request('/api/profile',{account:'CR-01',phone_tail:'0042'},'http://example.invalid',cookie)).status,403);
+ assert.equal((await request('/api/profile',{account:'CR-01',phone_tail:'0042'},base,cookie)).status,200);
+ assert.equal((await request('/api/checkin',{account:'CR-01',day,slot:'16',outcome:'claimed'},base,cookie)).status,422);
+ assert.equal((await request('/api/checkin',{account:'CR-01',day,slot:'14',outcome:'blocked'},base,cookie)).status,200);
+ assert.equal((await request('/api/correction',{kind:'balance',account:'CR-01',key:day+'T00:00:00+01:00',cash:'',points:'44.75'},base,cookie)).status,200);
+ assert.deepEqual(calls.find(x=>x.sql.startsWith('INSERT INTO ledger_profiles')).args,['CR-01','0042']);
+ assert.deepEqual(calls.find(x=>x.sql.startsWith('UPDATE ledger_balance')).args.slice(2),[null,'4475']);
  assert.equal((await request('/api/logout',{},base,cookie)).status,200);
  assert.equal((await fetch(base+'/api/ledger',{headers:{cookie}})).status,401);
 });
