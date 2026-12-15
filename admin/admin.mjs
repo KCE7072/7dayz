@@ -3,7 +3,10 @@ import {isAddress} from '../raffle/core.mjs';
 
 const get=id=>document.getElementById(id);
 let token='',busy=false,active=false,listPage=null;
-function status(message='',error=false){get('status').textContent=message;get('status').classList.toggle('error',error);}
+function status(message='',error=false){
+  const target=get(active?'status':'login-status'),other=get(active?'login-status':'status');
+  target.textContent=message;target.classList.toggle('error',error);other.textContent='';
+}
 function setActive(state){active=state;get('login').hidden=state;get('dashboard').hidden=!state;if(!state){token='';get('draws').replaceChildren();get('prepare-form').reset();clearScan();}}
 async function request(path,input){
   const headers=token?{Authorization:'Bearer '+token}:{};
@@ -15,23 +18,26 @@ async function request(path,input){
 }
 function button(label,handler){const el=document.createElement('button');el.type='button';el.textContent=label;el.className='primary';el.addEventListener('click',e=>run(()=>handler(e)));return el;}
 function render(s){
-  get('schedule').textContent=s.enabled?('Tuesdays & Saturdays · '+s.cutoff+' '+s.zone+' · '+(s.day.open?'Today’s draw is open':'Outside the draw window')):'Draw setup is not complete.';
+  get('schedule').textContent=s.enabled?('Tuesdays & Saturdays · '+s.cutoff+' '+s.zone+' · '+(s.day.open?'Today’s draw is open':'Outside the draw window')):(s.officialMint?'Official draw schedule is not configured.':'Official 7DayZ CA not set · Holder lookup only');
   get('draws').replaceChildren();
   if(!s.draws.length){
     const empty=document.createElement('div'),mark=document.createElement('span'),title=document.createElement('strong'),info=document.createElement('small');
-    empty.className='empty-ledger';mark.textContent='◇';mark.setAttribute('aria-hidden','true');title.textContent='No winners yet';info.textContent='A saved winner will appear here, ready for review.';empty.append(mark,title,info);get('draws').append(empty);return;
+    empty.className='empty-ledger';mark.textContent='◇';mark.setAttribute('aria-hidden','true');title.textContent='No winners yet';info.textContent='An official pick will appear here for crew approval.';empty.append(mark,title,info);get('draws').append(empty);return;
   }
   for(const d of s.draws){
     const item=document.createElement('article');item.className='record';
-    const head=document.createElement('h3');head.textContent=d.date+' · '+(d.published_at?'Published':d.winner?'Draft winner':'Roster locked');
+    const topper=document.createElement('div');topper.className='winner-top';
+    const head=document.createElement('h3');head.textContent=d.date;
+    const state=document.createElement('span');state.className='winner-state'+(d.published_at?' is-public':'');state.textContent=d.published_at?'Published':d.winner?'Awaiting approval':'Roster locked';
+    topper.append(head,state);
     const meta=document.createElement('p');meta.textContent=d.eligible+' eligible wallet'+(d.eligible===1?'':'s')+' · Finalized slot '+d.slot;
     const hash=document.createElement('small');hash.textContent='Roster hash: '+d.roster_hash;
-    item.append(head,meta,hash);
+    item.append(topper,meta,hash);
     if(d.winner){const wallet=document.createElement('p');const code=document.createElement('code');code.textContent=d.winner;wallet.append(code);item.append(wallet);}
-    if(d.winner&&!d.published_at)item.append(button('Publish winner',async()=>{
-      if(!window.confirm('Make this address public? '+d.winner))return;
+    if(d.winner&&!d.published_at)item.append(button('Approve & publish',async()=>{
+      if(!window.confirm('Approve this wallet as the official winner for '+d.date+' and publish the result?\n\n'+d.winner))return;
       await request('publish',{date:d.date,confirmWinner:d.winner});
-      await refresh();status('Winner published on the public results page.');
+      await refresh();status('Winner approved and published on the public results page.');
     }));
     get('draws').append(item);
   }
@@ -44,9 +50,15 @@ async function run(fn){
   catch(e){status(e.name==='TypeError'||e.name==='TimeoutError'?'Could not reach the draw service. Refresh the ledger before retrying.':e.message,true);}
   finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);pageButtons();}
 }
+function passwordVisible(show){
+  get('password').type=show?'text':'password';
+  get('toggle-password').textContent=show?'Hide':'Show';
+  get('toggle-password').setAttribute('aria-pressed',String(show));
+}
+get('toggle-password').addEventListener('click',()=>passwordVisible(get('password').type==='password'));
 get('login-form').addEventListener('submit',e=>{
   e.preventDefault();run(async()=>{
-    const password=get('password').value;get('password').value='';
+    const password=get('password').value;get('password').value='';passwordVisible(false);
     const response=await request('login',{password});token=response.token;setActive(true);await refresh();
   });
 });
@@ -55,8 +67,7 @@ get('logout').addEventListener('click',()=>run(async()=>{try{await request('logo
 function clearScan(){
   listPage=null;
   get('scan-result').hidden=true;
-  get('preview-winner').hidden=true;
-  get('preview-address').textContent='';
+  get('review-winner').hidden=true;
   get('holder-list').replaceChildren();
 }
 function pageButtons(){
@@ -102,9 +113,12 @@ get('prepare-form').addEventListener('submit',e=>{
     if(answer.holders){
       showHolders(answer);
       get('scan-message').textContent=answer.message;
-      if(answer.previewWinner){get('preview-winner').hidden=false;get('preview-address').textContent=answer.previewWinner;}
+      get('review-winner').hidden=!answer.draw;
       status();
     }else status(answer.message);
-    if(answer.draw)await refresh();
+    if(answer.draw){
+      await refresh();
+      if(!answer.holders)get('winners').scrollIntoView({block:'start'});
+    }
   });
 });

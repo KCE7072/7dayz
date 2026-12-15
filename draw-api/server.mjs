@@ -100,7 +100,7 @@ export function makeApi(env=process.env,{clock=()=>new Date(),fetcher=fetch,scan
       if(path==='/v1/draws'){
         const day=rules?schedule(now,rules.zone,rules.cutoff):null;
         const {rows}=await ledger.query('SELECT '+visible+' FROM treasure_draws ORDER BY draw_date DESC LIMIT 20');
-        return reply(res,200,{draws:rows,day,enabled:!!rules,zone:rules?.zone,cutoff:rules?.cutoff});
+        return reply(res,200,{draws:rows,day,enabled:!!rules,officialMint:official,zone:rules?.zone,cutoff:rules?.cutoff});
       }
       if(path==='/v1/scan'){
         const {mint}=await body(req);
@@ -120,7 +120,7 @@ export function makeApi(env=process.env,{clock=()=>new Date(),fetcher=fetch,scan
           const when=officialDraw?Math.floor(now.getTime()/60000)*60-day.elapsed*60:undefined;
           const snapshot=await scanner(mint,{env,fetcher,official:officialDraw,notBefore:when,exclude:mint===official});
           const next=clock();
-          let draw,previewWinner=null,message;
+          let draw,message;
           if(officialDraw){
             if(schedule(next,rules.zone,rules.cutoff).day!==day.day)throw new Problem(409,'The draw window changed while scanning. Nothing was picked.');
             const winner=randomHolder(snapshot.holders);
@@ -131,24 +131,24 @@ export function makeApi(env=process.env,{clock=()=>new Date(),fetcher=fetch,scan
               if(!winnerRow?.winner)throw new Problem(409,'Today already has a locked record. No replacement draw was created.');
               return reply(res,200,{draw:winnerRow,message:'Today’s winner is already locked in the draw ledger. No reroll was made.'});
             }
-            message='Winner picked automatically. This address stays private until you publish it.';
+            message='Winner added to the draw ledger. Approve it there to make the address public.';
           }else if(official&&mint===official){
             message=rules?'Official draws run on Tuesdays and Saturdays after the configured start time. No winner was picked.':'Official draw setup is incomplete. No winner was picked.';
           }else{
-            previewWinner=randomHolder(snapshot.holders);
-            message='Random holder selected for this lookup. This is not an official 7DayZ result and cannot be published.';
+            message=official?'Holder lookup only. This CA is not the official 7DayZ token. No winner was picked.':'Holder lookup only. The official 7DayZ CA hasn’t been configured. No winner was picked.';
           }
           for(const [session,item] of scans)if(item.expires<=next.getTime())scans.delete(session);
           if(scans.size>=6&&!scans.has(id))scans.delete(scans.keys().next().value);
           const scan={...snapshot,id:randomBytes(16).toString('hex'),mint,expires:next.getTime()+10*60e3};
           scans.set(id,scan);
-          return reply(res,draw?201:200,{...holderPage(scan,0),draw,previewWinner,message});
+          return reply(res,draw?201:200,{...holderPage(scan,0),draw,message});
         }finally{scanning=false;}
       }
       if(path==='/v1/publish'){
         const {date,confirmWinner}=await body(req);
         if(typeof date!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||!isAddress(confirmWinner))throw new Problem(422,'Confirm the winner from the draw ledger.');
-        const {rows}=await ledger.query('UPDATE treasure_draws SET published_at=now() WHERE draw_date::text=$1 AND winner=$2 AND published_at IS NULL RETURNING '+visible,[date,confirmWinner]);
+        if(!official)throw new Problem(409,'Set the official 7DayZ CA before approving winners.');
+        const {rows}=await ledger.query('UPDATE treasure_draws SET published_at=now() WHERE draw_date::text=$1 AND winner=$2 AND mint=$3 AND published_at IS NULL RETURNING '+visible,[date,confirmWinner,official]);
         if(!rows.length)throw new Problem(409,'This winner is already public or is not available to publish.');
         return reply(res,200,{draw:rows[0]});
       }

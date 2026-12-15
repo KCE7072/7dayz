@@ -54,7 +54,7 @@ test('CA scan picks the only eligible holder once and hides it until publication
       return {rows:[row]};
     }
     if(sql.startsWith('UPDATE')){
-      assert.deepEqual(args,['2026-12-15',holderA]);
+      assert.deepEqual(args,['2026-12-15',holderA,mint]);
       row={...row,published_at:at.toISOString()};
       return {rows:[row]};
     }
@@ -79,4 +79,18 @@ test('CA scan picks the only eligible holder once and hides it until publication
   assert.deepEqual((await (await hit('winners?mint='+mint)).json()).winners,[]);
   const pub=await hit('publish',{data:{date:'2026-12-15',confirmWinner:holderA},token});assert.equal(pub.status,200);
   assert.equal((await (await hit('winners?mint='+mint)).json()).winners[0].winner,holderA);
+});
+test('another token never gets an official pick or crew approval without a configured official CA',async t=>{
+  const ledger={async query(sql){assert.match(sql,/CREATE TABLE/);return {rows:[]};}};
+  const server=makeApi({DRAW_ADMIN_PASSWORD:password},{clock:()=>at,db:ledger,scanner:async()=>({holders:[{wallet:holderA,amount:'100'}],slot:123,decimals:2})});
+  server.listen(0,'127.0.0.1');t.after(()=>server.close());await once(server,'listening');
+  const base='http://127.0.0.1:'+server.address().port+'/v1/';
+  const post=(path,body,token)=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+  const {token}=await (await post('login',{password})).json();
+  const data=await (await post('scan',{mint},token)).json();
+  assert.equal(data.holders[0].wallet,holderA);
+  assert.match(data.message,/No winner was picked/);
+  assert.equal(data.draw,undefined);
+  assert.equal(data.previewWinner,undefined);
+  assert.equal((await post('publish',{date:'2026-12-15',confirmWinner:holderA},token)).status,409);
 });

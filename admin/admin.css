@@ -83,3 +83,30 @@ button:disabled{opacity:.48;cursor:not-allowed}
   .hero-desc{font-size:.86rem;margin-bottom:10px}.schedule{margin-top:11px}.holder-list li{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+/* Crew sign-in: same bespoke ship artwork, separate from the working console. */
+.login{display:grid;grid-template-columns:1.08fr 1fr;max-width:1010px;margin:clamp(12px,5vh,60px) auto 0;padding:0;overflow:hidden;background:linear-gradient(145deg,#1c211f,#0d141e 68%)}
+.login-art{position:relative;isolation:isolate;min-height:460px;display:flex;align-items:flex-end;padding:clamp(25px,5vw,48px);background:linear-gradient(12deg,#090e16 4%,#10121974 55%,#0a17223d),url('../assets/crew-galleon.webp') center 47%/cover;border-right:1px solid var(--line)}
+.login-art::after{content:"";position:absolute;z-index:-1;inset:7px;border:1px solid #bd9b5d62;pointer-events:none}
+.login-art-copy p{font:650 clamp(2.25rem,5.25vw,4.6rem)/.98 var(--serif);color:var(--gold);margin:16px 0 18px}
+.login-art-note{font-size:.65rem;letter-spacing:.16em;color:#ebdbbb;font-weight:800}
+.login-content{align-self:center;padding:clamp(25px,5vw,52px)}
+.login-content h1{font-size:clamp(1.75rem,4.1vw,2.85rem);margin:.26em 0}
+.login-content > p{font-size:.92rem}
+.login-content .status{border-radius:3px;margin:13px 0 0;font-size:.81rem}
+.password-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:6px}
+.password-field input{font-size:16px}
+.password-field button{min-width:57px}
+.review-link{display:inline-flex;align-items:center;margin:0 0 8px;padding:6px 9px;background:#33281970;border:1px solid #b9985266;border-radius:3px;text-decoration:none;font-size:.81rem;font-weight:800}
+#winners{scroll-margin-top:15px}
+.winner-top{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.winner-state{display:inline-block;border:1px solid #a8874d9c;border-radius:3px;padding:3px 6px;font-size:.66rem;font-weight:800;letter-spacing:.055em;text-transform:uppercase;color:#f1d195}
+.winner-state.is-public{color:#b5d9b6;border-color:#578164}
+@media(max-width:740px){
+  .login{grid-template-columns:1fr;max-width:500px;margin-top:8px}
+  .login-art{min-height:164px;padding:23px;border-right:none;border-bottom:1px solid var(--line);background-position:center,center 49%}
+  .login-art-copy p{font-size:clamp(1.9rem,7vw,2.7rem);margin:9px 0 5px}
+  .login-art-copy br{display:none}
+  .login-art-note{font-size:.56rem}
+  .login-content .login-seal{display:none}
+}
+@media(max-width:390px){.login-content{padding:23px 19px}}

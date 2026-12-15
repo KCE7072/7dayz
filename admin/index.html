@@ -20,15 +20,24 @@
 </header>
 <main>
   <section id="login" class="panel login">
-    <div class="login-seal" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="14.5"/><path d="m20 6 3.7 10.3L34 20l-10.3 3.7L20 34l-3.7-10.3L6 20l10.3-3.7L20 6Z"/><path d="m20 13 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="currentColor" stroke="none"/></svg></div>
-    <span class="eyebrow">7DayZ / Crew access</span>
-    <h1>The Captain’s Table</h1>
-    <p>Sign in to run the Tuesday and Saturday Treasure Draws.</p>
-    <form id="login-form">
-      <label for="password">Crew password</label>
-      <input id="password" type="password" autocomplete="current-password" required maxlength="256">
-      <button class="primary" type="submit">Unlock dashboard <span aria-hidden="true">↗</span></button>
-    </form>
+    <div class="login-art">
+      <div class="login-art-copy"><span class="eyebrow ornament">7DayZ · Crew quarters</span><p>The Captain’s<br>Table</p><span class="login-art-note">TREASURE DRAWS · TUESDAY / SATURDAY</span></div>
+    </div>
+    <div class="login-content">
+      <div class="login-seal" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="14.5"/><path d="m20 6 3.7 10.3L34 20l-10.3 3.7L20 34l-3.7-10.3L6 20l10.3-3.7L20 6Z"/><path d="m20 13 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="currentColor" stroke="none"/></svg></div>
+      <span class="eyebrow">Crew access</span>
+      <h1>Enter the console</h1>
+      <p>Sign in to run Treasure Draws and approve winners.</p>
+      <form id="login-form">
+        <label for="password">Crew password</label>
+        <div class="password-field">
+          <input id="password" type="password" autocomplete="current-password" placeholder="Enter your crew password" required maxlength="256">
+          <button id="toggle-password" type="button" aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+        <button class="primary" type="submit">Unlock dashboard <span aria-hidden="true">↗</span></button>
+      </form>
+      <p id="login-status" class="status" role="status"></p>
+    </div>
   </section>
   <div id="dashboard" hidden>
     <section class="hero">
@@ -52,7 +61,7 @@
           <h3 id="scan-heading">Holder list</h3>
           <p id="scan-summary"></p>
           <p id="scan-message" role="status"></p>
-          <p id="preview-winner" hidden><strong>Random holder for this lookup</strong><br><code id="preview-address"></code></p>
+          <a id="review-winner" class="review-link" href="#winners" hidden>Review selected wallet ↓</a>
           <ul class="holder-list" id="holder-list"></ul>
           <div class="actions" id="holder-pagination">
             <button id="prev-list" type="button">Previous</button>
@@ -60,10 +69,10 @@
           </div>
         </div>
       </section>
-      <section class="panel ledger-panel">
+      <section class="panel ledger-panel" id="winners" aria-labelledby="winners-heading">
         <div class="panel-top"><span class="eyebrow"><b>02</b> Results</span><span class="label">CREW ONLY</span></div>
-        <h2>Draw ledger</h2>
-        <p>Review the automatically picked winner. The address stays private until you publish it.</p>
+        <h2 id="winners-heading">Winners ledger</h2>
+        <p>Official picks appear here automatically. Approve a winning address to publish it on the public results page.</p>
         <div id="draws"><div class="empty-ledger"><span aria-hidden="true">◇</span><strong>Opening the ledger…</strong></div></div>
       </section>
     </div>
