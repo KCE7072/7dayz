@@ -15,34 +15,38 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="../assets/7dayz-official-profile.jpg" width="44" height="44" alt=""><div><strong>7DayZ</strong><small>CREW CONTROL</small></div></div>
-  <a href="../raffle/" target="_blank" rel="noopener noreferrer">Public results ↗</a>
+  <div class="brand"><img src="../assets/7dayz-official-profile.jpg" width="44" height="44" alt=""><div><strong>7DayZ</strong><small>CAPTAIN’S CONSOLE</small></div></div>
+  <div class="top-actions"><span class="private-mark"><i></i> Crew access only</span><a class="public-link" href="../raffle/" target="_blank" rel="noopener noreferrer">Public results <span aria-hidden="true">↗</span></a></div>
 </header>
 <main>
   <section id="login" class="panel login">
-    <span class="eyebrow">Crew access only</span>
+    <div class="login-seal" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="14.5"/><path d="m20 6 3.7 10.3L34 20l-10.3 3.7L20 34l-3.7-10.3L6 20l10.3-3.7L20 6Z"/><path d="m20 13 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="currentColor" stroke="none"/></svg></div>
+    <span class="eyebrow">7DayZ / Crew access</span>
     <h1>The Captain’s Table</h1>
     <p>Sign in to run the Tuesday and Saturday Treasure Draws.</p>
     <form id="login-form">
       <label for="password">Crew password</label>
       <input id="password" type="password" autocomplete="current-password" required maxlength="256">
-      <button class="primary" type="submit">Unlock dashboard</button>
+      <button class="primary" type="submit">Unlock dashboard <span aria-hidden="true">↗</span></button>
     </form>
   </section>
   <div id="dashboard" hidden>
     <section class="hero">
-      <div><span class="eyebrow">7DayZ · Draw operations</span><h1>Treasure Draw</h1><p id="schedule">Checking the schedule…</p></div>
-      <div class="actions"><button id="refresh" type="button">Refresh ledger</button><button id="logout" type="button">Sign out</button></div>
+      <div class="hero-copy"><span class="eyebrow ornament">The Captain’s Table</span><h1>Treasure Draw</h1><p class="hero-desc">Scan the manifest. Reveal one winning wallet.</p><p id="schedule" class="schedule">Checking the schedule…</p></div>
+      <div class="hero-aside">
+        <span class="voyage-note"><b>TUE / SAT</b><small>DRAW DAYS</small></span>
+        <div class="actions"><button id="refresh" type="button"><span aria-hidden="true">↻</span> Refresh ledger</button><button id="logout" type="button">Sign out</button></div>
+      </div>
     </section>
     <div class="grid">
-      <section class="panel">
-        <span class="eyebrow">01 / Scan</span>
+      <section class="panel console-panel">
+        <div class="panel-top"><span class="eyebrow"><b>01</b> Holder scan</span><span class="label">SOLANA / FINALIZED</span></div>
         <h2>Current holders</h2>
         <p>Paste a Solana token CA. For the official 7DayZ token on draw day, a complete scan automatically picks one winning wallet.</p>
         <form id="prepare-form">
           <label for="mint">Token contract address (CA)</label>
           <input id="mint" required maxlength="44" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Paste the full token CA">
-          <button class="primary" type="submit">Scan holders &amp; auto-pick</button>
+          <button class="primary" type="submit">Scan holders &amp; auto-pick <span aria-hidden="true">↗</span></button>
         </form>
         <div id="scan-result" class="record" hidden>
           <h3 id="scan-heading">Holder list</h3>
@@ -50,21 +54,22 @@
           <p id="scan-message" role="status"></p>
           <p id="preview-winner" hidden><strong>Random holder for this lookup</strong><br><code id="preview-address"></code></p>
           <ul class="holder-list" id="holder-list"></ul>
-          <div class="actions">
+          <div class="actions" id="holder-pagination">
             <button id="prev-list" type="button">Previous</button>
             <button id="next-list" type="button">Next</button>
           </div>
         </div>
       </section>
-      <section class="panel">
-        <span class="eyebrow">02 / Publish</span>
+      <section class="panel ledger-panel">
+        <div class="panel-top"><span class="eyebrow"><b>02</b> Results</span><span class="label">CREW ONLY</span></div>
         <h2>Draw ledger</h2>
         <p>Review the automatically picked winner. The address stays private until you publish it.</p>
-        <div id="draws"></div>
+        <div id="draws"><div class="empty-ledger"><span aria-hidden="true">◇</span><strong>Opening the ledger…</strong></div></div>
       </section>
     </div>
   </div>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
+<footer class="footer"><span>7DayZ · The Captain’s Table</span><span>Wallet addresses only. No transactions are signed here.</span></footer>
 </body>
 </html>

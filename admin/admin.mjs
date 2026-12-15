@@ -17,7 +17,10 @@ function button(label,handler){const el=document.createElement('button');el.type
 function render(s){
   get('schedule').textContent=s.enabled?('Tuesdays & Saturdays · '+s.cutoff+' '+s.zone+' · '+(s.day.open?'Today’s draw is open':'Outside the draw window')):'Draw setup is not complete.';
   get('draws').replaceChildren();
-  if(!s.draws.length){get('draws').textContent='No draw has been recorded yet.';return;}
+  if(!s.draws.length){
+    const empty=document.createElement('div'),mark=document.createElement('span'),title=document.createElement('strong'),info=document.createElement('small');
+    empty.className='empty-ledger';mark.textContent='◇';mark.setAttribute('aria-hidden','true');title.textContent='No winners yet';info.textContent='A saved winner will appear here, ready for review.';empty.append(mark,title,info);get('draws').append(empty);return;
+  }
   for(const d of s.draws){
     const item=document.createElement('article');item.className='record';
     const head=document.createElement('h3');head.textContent=d.date+' · '+(d.published_at?'Published':d.winner?'Draft winner':'Roster locked');
@@ -57,6 +60,7 @@ function clearScan(){
   get('holder-list').replaceChildren();
 }
 function pageButtons(){
+  get('holder-pagination').hidden=!listPage||listPage.total<=listPage.pageSize;
   get('prev-list').disabled=!listPage||listPage.page===0;
   get('next-list').disabled=!listPage||(listPage.page+1)*listPage.pageSize>=listPage.total;
 }
