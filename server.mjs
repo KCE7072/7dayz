@@ -1,5 +1,5 @@
 import {createServer} from 'node:http';
-import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
+import {createHash,createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import pg from 'pg';
 import {alias,balance,transaction,observations,units,observed} from './validate.mjs';
@@ -11,6 +11,7 @@ class Fail extends Error{constructor(status,message){super(message);this.status=
 export function makeServer(env=process.env,{secure=true,db=env.DATABASE_URL?new pg.Pool({connectionString:env.DATABASE_URL,max:4,connectionTimeoutMillis:6000,statement_timeout:10000}):null}={}){
   const tokenName=secure?'__Host-ledger-session':'ledger-test-session';
   const pw=typeof env.LEDGER_PASSWORD==='string'&&env.LEDGER_PASSWORD.length>=20?secretHash(env.LEDGER_PASSWORD):null;
+  const phoneKey=/^[a-f0-9]{64}$/.test(env.LEDGER_PHONE_KEY||'')?Buffer.from(env.LEDGER_PHONE_KEY,'hex'):null;
   const ttl=45*60*1000, sessions=new Map(), attempts=[];
   let bootstrap;
   async function storage(){
@@ -82,18 +83,41 @@ export function makeServer(env=process.env,{secure=true,db=env.DATABASE_URL?new 
           ledger.query("SELECT side, count(*) FILTER(WHERE status='completed')::text AS entries, sum(amount_kobo) FILTER(WHERE status='completed')::text AS total FROM ledger_history WHERE ($1::text IS NULL OR account=$1) GROUP BY side",[account]),
           ledger.query('SELECT account,id,side,occurred_at,site_time,amount_kobo,status,source FROM ledger_history WHERE side=$1 AND ($2::text IS NULL OR account=$2) ORDER BY occurred_at DESC,account,id LIMIT 41 OFFSET $3',[side,account,offset]),
           ledger.query('SELECT account,phone_tail FROM ledger_profiles'),
-          ledger.query("SELECT account,day::text,slot,outcome,logged_at,checkpoint,reward_kobo FROM (SELECT account,day,slot,outcome,logged_at,0::smallint AS checkpoint,NULL::bigint AS reward_kobo FROM ledger_checkins UNION ALL SELECT account,day,slot,outcome,logged_at,checkpoint,reward_kobo FROM ledger_session_checks) AS all_checks WHERE day BETWEEN (now() AT TIME ZONE 'Africa/Lagos')::date - 6 AND (now() AT TIME ZONE 'Africa/Lagos')::date ORDER BY day DESC,slot DESC,account,checkpoint")
+          ledger.query("SELECT c.account,day::text,slot,outcome,logged_at,checkpoint,reward_kobo,b.cash_kobo,b.points_units FROM (SELECT account,day,slot,outcome,logged_at,0::smallint AS checkpoint,NULL::bigint AS reward_kobo,NULL::timestamptz AS balance_at FROM ledger_checkins UNION ALL SELECT account,day,slot,outcome,logged_at,checkpoint,reward_kobo,balance_at FROM ledger_session_checks) AS c LEFT JOIN ledger_balance AS b ON b.account=c.account AND b.observed_at=c.balance_at WHERE day BETWEEN (now() AT TIME ZONE 'Africa/Lagos')::date - 6 AND (now() AT TIME ZONE 'Africa/Lagos')::date ORDER BY day DESC,slot DESC,c.account,checkpoint")
         ]);
         return send(res,200,{accounts:aliases.rows.map(a=>a.account),profiles:profiles.rows,checks:checks.rows,balances:latest.rows,totals:totals.rows,history:history.rows.slice(0,40),more:history.rows.length>40});
+      }
+      if(req.method==='POST'&&path==='/api/phone'){
+        if(!phoneKey)throw new Fail(503,'Phone linking is not configured.');
+        const b=await body(req);
+        const digits=typeof b.phone==='string'&&b.phone.length<=32?b.phone.trim().replace(/[ ()-]/g,''):'';
+        const phone=/^0[789][01]\d{8}$/.test(digits)?'+234'+digits.slice(1):digits;
+        if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Fail(422,'Enter a Nigerian mobile number or a number with its + country code.');
+        const key=createHmac('sha256',phoneKey).update(phone).digest('hex');
+        if(b.action==='find'){
+          const r=await ledger.query('SELECT account FROM ledger_phone_links WHERE phone_key=$1',[key]);
+          if(!r.rows.length)throw new Fail(404,'That phone number is not linked to a ledger account.');
+          return send(res,200,{account:r.rows[0].account});
+        }
+        if(b.action!=='link')throw new Fail(422,'Choose link or find.');
+        let account;
+        try{account=alias(b.account);}catch(e){throw new Fail(422,e.message);}
+        const r=await ledger.query("WITH linked AS (INSERT INTO ledger_phone_links(account,phone_key) VALUES ($1,$2) ON CONFLICT(account) DO UPDATE SET phone_key=EXCLUDED.phone_key WHERE ledger_phone_links.phone_key=EXCLUDED.phone_key RETURNING account) INSERT INTO ledger_profiles(account,phone_tail) SELECT account,$3 FROM linked ON CONFLICT(account) DO UPDATE SET phone_tail=EXCLUDED.phone_tail RETURNING account",[account,key,phone.slice(-4)]).catch(e=>{
+          if(e.code==='23505')throw new Fail(409,'That phone number is already linked to another account.');
+          throw e;
+        });
+        if(!r.rowCount)throw new Fail(409,'That account already has a different phone linked.');
+        return send(res,200,{account:r.rows[0].account});
       }
       if(req.method==='POST'&&path==='/api/profile'){
         const b=await body(req);let key;try{key=alias(b.account);}catch(e){throw new Fail(422,e.message);}
         if(typeof b.phone_tail!=='string'||!/^\d{4}$/.test(b.phone_tail))throw new Fail(422,'Enter only the final four digits.');
-        await ledger.query('INSERT INTO ledger_profiles(account,phone_tail) VALUES ($1,$2) ON CONFLICT(account) DO UPDATE SET phone_tail=EXCLUDED.phone_tail',[key,b.phone_tail]);
+        const label=await ledger.query('INSERT INTO ledger_profiles(account,phone_tail) SELECT $1,$2 WHERE NOT EXISTS (SELECT 1 FROM ledger_phone_links WHERE account=$1) ON CONFLICT(account) DO UPDATE SET phone_tail=EXCLUDED.phone_tail',[key,b.phone_tail]);
+        if(!label.rowCount)throw new Fail(409,'The label already comes from its linked phone number.');
         return send(res,200,{ok:true});
       }
       if(req.method==='POST'&&path==='/api/checkin'){
-        const b=await body(req);let key,reward=null;const step=b.checkpoint??'3';
+        const b=await body(req);let key,reward=null,cash=null,points=null;const step=b.checkpoint??'3';
         try{
           key=alias(b.account);
           if(typeof b.day!=='string'||!/^20\d{2}-\d{2}-\d{2}$/.test(b.day))throw Error('Choose a valid session date.');
@@ -103,7 +127,26 @@ export function makeServer(env=process.env,{secure=true,db=env.DATABASE_URL?new 
             if(b.outcome!=='claimed')throw Error('Only a claimed outcome can have a displayed reward.');
             reward=units(b.reward,true);
           }
+          if(b.cash!==undefined&&b.cash!=='')cash=units(b.cash);
+          if(b.points!==undefined&&b.points!=='')points=units(b.points);
         }catch(e){throw new Fail(422,e.message);}
+        if(cash!==null||points!==null){
+          const r=await ledger.query(`
+            WITH saved AS (
+              INSERT INTO ledger_session_checks(account,day,slot,outcome,checkpoint,reward_kobo,balance_at)
+              SELECT $1,$2,$3,$4,$5,$6,now() WHERE $2::date=(now() AT TIME ZONE 'Africa/Lagos')::date
+              ON CONFLICT(account,day,slot,checkpoint) DO UPDATE SET outcome=EXCLUDED.outcome,reward_kobo=EXCLUDED.reward_kobo,logged_at=now(),balance_at=COALESCE(ledger_session_checks.balance_at,EXCLUDED.balance_at)
+              RETURNING account,balance_at
+            )
+            INSERT INTO ledger_balance(account,observed_at,cash_kobo,points_units,source)
+            SELECT account,balance_at,$7::bigint,$8::bigint,'Manual' FROM saved
+            ON CONFLICT(account,observed_at) DO UPDATE SET
+              cash_kobo=COALESCE(EXCLUDED.cash_kobo,ledger_balance.cash_kobo),
+              points_units=COALESCE(EXCLUDED.points_units,ledger_balance.points_units)
+          `,[key,b.day,b.slot,b.outcome,step,reward,cash,points]);
+          if(!r.rowCount)throw new Fail(422,'Select today’s session for current balances. Use Save cash & points for an earlier timestamp.');
+          return send(res,200,{ok:true,balancesSaved:true});
+        }
         const r=await ledger.query("INSERT INTO ledger_session_checks(account,day,slot,outcome,checkpoint,reward_kobo) SELECT $1,$2,$3,$4,$5,$6 WHERE $2::date BETWEEN (now() AT TIME ZONE 'Africa/Lagos')::date - 6 AND (now() AT TIME ZONE 'Africa/Lagos')::date ON CONFLICT(account,day,slot,checkpoint) DO UPDATE SET outcome=EXCLUDED.outcome,reward_kobo=EXCLUDED.reward_kobo,logged_at=now()",[key,b.day,b.slot,b.outcome,step,reward]);
         if(!r.rowCount)throw new Fail(422,'Choose a date from the past seven days.');
         return send(res,200,{ok:true});

@@ -69,10 +69,13 @@ const slots={'14':'14:00–14:59','17':'17:00–17:59','20':'20:00–20:59'};
 const checkForm=$('check-form'), reward=checkForm.elements.reward;
 const rewardState=()=>{reward.disabled=checkForm.elements.outcome.value!=='claimed';if(reward.disabled)reward.value='';};
 checkForm.elements.outcome.addEventListener('change',rewardState);rewardState();
+for(const key of ['account','slot','checkpoint'])checkForm.elements[key].addEventListener('change',()=>{checkForm.elements.cash.value='';checkForm.elements.points.value='';});
 const day=$('check-day');
 day.value=waf().slice(0,10);day.max=day.value;day.min=new Date(Date.now()+3600e3-6*86400e3).toISOString().slice(0,10);
 function renderChecks(){
   $('editor-day').textContent=day.value;
+  $('check-balances').disabled=day.value!==waf().slice(0,10);
+  $('check-balances').hidden=$('check-balances').disabled;
   const target=$('check-summary');target.replaceChildren();
   if(!state)return;
   for(const slot of Object.keys(slots)){
@@ -107,6 +110,7 @@ function renderChecks(){
           f.account.value=g.id;f.slot.value=slot;f.checkpoint.value=String(step);
           f.outcome.value=r?.outcome??'no-claim';
           rewardState();reward.value=moneyField(r?.reward_kobo);
+          f.cash.value=moneyField(r?.cash_kobo);f.points.value=moneyField(r?.points_units);
           checkForm.querySelector('[name=outcome]').focus();
         });
         stages.append(mark);
@@ -131,16 +135,34 @@ function renderChecks(){
     target.append(box);
   }
 }
-day.addEventListener('change',renderChecks);
+day.addEventListener('change',()=>{checkForm.elements.cash.value='';checkForm.elements.points.value='';renderChecks();});
+$('phone-find').addEventListener('submit',e=>{
+  e.preventDefault();
+  action(async update=>{
+    const phone=e.target.elements.phone.value;e.target.elements.phone.value='';
+    const result=await req('phone',{action:'find',phone});account=result.account;offset=0;
+    for(const s of document.querySelectorAll('.account-input'))if([...s.options].some(o=>o.value===account))s.value=account;
+    await refresh();update(name(account)+' selected.'); 
+  },true);
+});
 $('manage-link').addEventListener('click',()=>$('manage').open=true);
-for(const [form,path] of [['profile-form','profile'],['check-form','checkin']]){
+for(const [form,path] of [['profile-form','phone'],['check-form','checkin']]){
   $(form).addEventListener('submit',e=>{
     e.preventDefault();
     action(async update=>{
       const b=Object.fromEntries(new FormData(e.target));
       if(path==='checkin')b.day=day.value;
-      await req(path,b);if(path==='profile')e.target.elements.phone_tail.value='';
-      await refresh();if(path==='checkin')reward.value='';if(path==='checkin'&&Number(b.checkpoint)<3)e.target.elements.checkpoint.value=String(Number(b.checkpoint)+1);update(path==='profile'?'Account label saved.':'Check '+b.checkpoint+' saved to the session summary.');
+      if(path==='phone'){b.action='link';e.target.elements.phone.value='';}
+      const result=await req(path,b);
+      await refresh();
+      if(path==='phone'){
+        $('profile-form').elements.account.value=result.account;
+        checkForm.elements.account.value=result.account;
+        update('Phone linked to '+name(result.account)+'.');return;
+      }
+      reward.value='';checkForm.elements.cash.value='';checkForm.elements.points.value='';
+      if(Number(b.checkpoint)<3)e.target.elements.checkpoint.value=String(Number(b.checkpoint)+1);
+      update(result.balancesSaved?'Check '+b.checkpoint+' and balances saved.':'Check '+b.checkpoint+' saved to the session summary.');
     },true);
   });
 }

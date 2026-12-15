@@ -39,3 +39,9 @@ CREATE TABLE IF NOT EXISTS ledger_session_checks (
 );
 CREATE INDEX IF NOT EXISTS ledger_session_checks_day ON ledger_session_checks(day DESC);
 ALTER TABLE ledger_session_checks ADD COLUMN IF NOT EXISTS reward_kobo bigint CHECK (reward_kobo IS NULL OR (outcome='claimed' AND reward_kobo>0));
+
+ALTER TABLE ledger_session_checks ADD COLUMN IF NOT EXISTS balance_at timestamptz;
+CREATE TABLE IF NOT EXISTS ledger_phone_links (
+  account text PRIMARY KEY CHECK (account ~ '^CR-[0-9]{2,3}$'),
+  phone_key text NOT NULL UNIQUE CHECK (phone_key ~ '^[a-f0-9]{64}$')
+);

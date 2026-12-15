@@ -18,3 +18,7 @@ A future read-only collector needs a reliably verifiable wallet history view (in
 Optional displayed rewards are recorded separately from verified cash or withdrawals. The session total uses the latest supplied claimed reward per account, never a sum of repeated sightings.
 
 Tap any numbered check in the dashboard to open its editable outcome and displayed reward directly. The portal remains manual; there is no scheduled login or claim worker.
+
+### Phone-linked balances
+Use the signed-in Ledger panel to link an existing account or add a new one by phone, then find it by the exact number. The browser never receives a stored full number; the server uses a secret-keyed lookup and retains only the masked label and lookup token. `LEDGER_PHONE_KEY` is a 32-byte random hexadecimal secret in Render; keep it stable across redeploys. Link each phone only once. No betting-site login or credentials are stored.
+For today's session, save the check outcome, displayed reward, and observed cash/points together. A correction to the same checkpoint updates the existing snapshot, and does not double-subtract fees or add to a wagering balance.

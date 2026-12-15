@@ -14,8 +14,8 @@ test('precision, alias validation and idempotent history keys',()=>{
 test('unauthorized and cross-origin ledger requests are denied',async t=>{
  const pw='local-fixture-passphrase-only';
  const calls=[];
- const db={query:async(sql,args)=>{calls.push({sql,args});return {rows:[],rowCount:1};}};
- const app=makeServer({LEDGER_PASSWORD:pw},{secure:false,db});app.listen(0,'127.0.0.1');t.after(()=>app.close());await once(app,'listening');
+ const db={query:async(sql,args)=>{calls.push({sql,args});return {rows:sql.includes('phone_key=$1')||sql.includes('WITH linked AS')?[{account:'CR-01'}]:[],rowCount:1};}};
+ const app=makeServer({LEDGER_PASSWORD:pw,LEDGER_PHONE_KEY:'ae'.repeat(32)},{secure:false,db});app.listen(0,'127.0.0.1');t.after(()=>app.close());await once(app,'listening');
  const base='http://127.0.0.1:'+app.address().port;
  assert.equal((await fetch(base+'/api/ledger')).status,401);
  const request=(p,data,origin=base,cookie)=>fetch(base+p,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{cookie}:{})},body:JSON.stringify(data)});
@@ -36,6 +36,13 @@ test('unauthorized and cross-origin ledger requests are denied',async t=>{
  assert.equal((await request('/api/correction',{kind:'balance',account:'CR-01',key:day+'T00:00:00+01:00',cash:'',points:'44.75'},base,cookie)).status,200);
  assert.deepEqual(calls.find(x=>x.sql.startsWith('INSERT INTO ledger_profiles')).args,['CR-01','0042']);
  assert.deepEqual(calls.find(x=>x.sql.startsWith('UPDATE ledger_balance')).args.slice(2),[null,'4475']);
+ assert.equal((await request('/api/phone',{action:'link',account:'CR-01',phone:'08012345678'},base,cookie)).status,200);
+ assert.equal((await request('/api/phone',{action:'find',phone:'+2348012345678'},base,cookie)).status,200);
+ const linked=calls.find(x=>x.sql.includes('WITH linked AS')).args;
+ const found=calls.find(x=>x.sql.includes('phone_key=$1')).args;
+ assert.equal(linked[1],found[0]);assert.match(linked[1],/^[a-f0-9]{64}$/);assert.equal(linked[2],'5678');
+ assert.equal((await request('/api/checkin',{account:'CR-01',day,slot:'14',checkpoint:'3',outcome:'claimed',reward:'8.20',cash:'105.80',points:'6'},base,cookie)).status,200);
+ assert.deepEqual(calls.find(x=>x.sql.includes('WITH saved AS')).args.slice(5),['820','10580','600']);
  assert.equal((await request('/api/logout',{},base,cookie)).status,200);
  assert.equal((await fetch(base+'/api/ledger',{headers:{cookie}})).status,401);
 });
