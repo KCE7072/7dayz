@@ -2,6 +2,8 @@
 
 The homepage links to the public page at `/raffle/`. It shows eligibility and results status. It has no public picker, upload, wallet connection, transaction signing, or payment controls. Prizes are paid separately by the 7DayZ team.
 
+The public eligibility copy is platform-neutral. Before any official draw, the team must verify qualifying swaps across supported Solana venues or aggregators; a Raydium-only export is not sufficient. The current snapshot script does not discover these trades automatically.
+
 ## Prepare a real-data eligibility snapshot
 
 1. Verify the **official mint**, funded Raydium pool address and launch slot. A Raydium pool address is not the mint.
