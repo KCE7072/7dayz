@@ -1,7 +1,6 @@
 import {createServer} from 'node:http';
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
 import pg from 'pg';
 import {alias,balance,transaction,observations,units,observed} from './validate.mjs';
 const schema=await readFile(new URL('./schema.sql',import.meta.url),'utf8');
@@ -162,7 +161,4 @@ export function makeServer(env=process.env,{secure=true,db=env.DATABASE_URL?new 
       if(!res.headersSent)send(res,e instanceof Fail?e.status:503,{error:e instanceof Fail?e.message:'Ledger is temporarily unavailable.'});
     }
   });
-}
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  makeServer().listen(Number(process.env.PORT||8788),'0.0.0.0');
 }
