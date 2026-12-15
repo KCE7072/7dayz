@@ -11,6 +11,8 @@ A future read-only collector needs a reliably verifiable wallet history view (in
 ## Using the dashboard
 
 - Account labels, balance snapshots, transactions and check-ins are private behind the existing ledger password.
-- Use Manage records at the bottom to register an account label, enter new records, or log an outcome for 2:00, 5:00 or 8:00 p.m. WAT. The daily session cards summarize saved outcomes across all accounts for the selected date. The past seven days can be viewed; changing an outcome updates that account’s one record for the same date and slot.
+- Use Manage records at the bottom to register an account label, enter new records, or log an outcome for 2:00, 5:00 or 8:00 p.m. WAT. The daily session cards summarize saved outcomes across all accounts for the selected date. The past seven days can be viewed; each account gets three separately editable checkpoints per date and slot. Earlier single check-ins remain visible but do not count as completed three-checkpoint sessions.
 - Use Edit beside a listed snapshot or transaction to correct the numeric values and transaction status without creating another row. A correction marks the entry as Manual and preserves the original record date.
 - The ledger is manual. Session slots do not trigger reminders, account logins, claims, deposits, wagers or withdrawals.
+
+Optional displayed rewards are recorded separately from verified cash or withdrawals. The session total uses the latest supplied claimed reward per account, never a sum of repeated sightings.

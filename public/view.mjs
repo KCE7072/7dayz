@@ -65,21 +65,61 @@ $('prev').addEventListener('click',()=>action(async()=>{offset=Math.max(0,offset
 $('next').addEventListener('click',()=>action(async()=>{offset+=40;await refresh();}));
 
 const outcomes={'claimed':'Claimed','no-claim':'No claim','blocked':'Blocked'};
-const slots={'14':'2:00 p.m.','17':'5:00 p.m.','20':'8:00 p.m.'};
+const slots={'14':'14:00–14:59','17':'17:00–17:59','20':'20:00–20:59'};
+const checkForm=$('check-form'), reward=checkForm.elements.reward;
+const rewardState=()=>{reward.disabled=checkForm.elements.outcome.value!=='claimed';if(reward.disabled)reward.value='';};
+checkForm.elements.outcome.addEventListener('change',rewardState);rewardState();
 const day=$('check-day');
 day.value=waf().slice(0,10);day.max=day.value;day.min=new Date(Date.now()+3600e3-6*86400e3).toISOString().slice(0,10);
 function renderChecks(){
+  $('editor-day').textContent=day.value;
   const target=$('check-summary');target.replaceChildren();
   if(!state)return;
   for(const slot of Object.keys(slots)){
     const rows=state.checks.filter(x=>x.day===day.value&&x.slot===slot);
+    const groups=state.accounts.map(id=>({id,rows:rows.filter(r=>r.account===id)}));
     const box=document.createElement('article');box.className='check-card';
     const title=document.createElement('strong');title.textContent=slots[slot]+' WAT';
-    const p=document.createElement('p');p.textContent=rows.length+' / '+state.accounts.length+' accounts logged';
+    const complete=groups.filter(g=>g.rows.filter(r=>Number(r.checkpoint)>0).length===3);
+    const statusOf=rows=>rows.some(x=>x.outcome==='claimed')?'claimed':(rows.at(-1)?.outcome??'');
+    const recorded=groups.map(g=>g.rows.filter(r=>r.outcome==='claimed'&&r.reward_kobo!=null).sort((a,b)=>b.checkpoint-a.checkpoint)[0]).filter(Boolean);
+    const p=document.createElement('p');
+    p.textContent=complete.length+' / '+state.accounts.length+' accounts complete';
     const list=document.createElement('ul');
-    for(const r of rows){const li=document.createElement('li');li.dataset.outcome=r.outcome;li.textContent=name(r.account)+' · '+outcomes[r.outcome];list.append(li);}
-    if(!rows.length){const li=document.createElement('li');li.textContent='No check-ins recorded';list.append(li);}
-    box.append(title,p,list);target.append(box);
+    for(const g of groups){
+      const checks=g.rows.filter(r=>Number(r.checkpoint)>0).sort((a,b)=>a.checkpoint-b.checkpoint);
+      const li=document.createElement('li'), line=document.createElement('div'), stages=document.createElement('div');
+      li.className='check-account';line.className='check-account-head';stages.className='stage-track';
+      const legacy=g.rows.find(r=>!Number(r.checkpoint)), status=statusOf(checks.length?checks:legacy?[legacy]:[]);
+      const label=document.createElement('b');label.textContent=name(g.id);
+      const outcome=document.createElement('span');outcome.textContent=status?outcomes[status]:'Not started';outcome.dataset.outcome=status;
+      line.append(label,outcome);li.append(line);
+      for(const step of [1,2,3]){
+        const r=checks.find(x=>Number(x.checkpoint)===step), mark=document.createElement('span');
+        mark.textContent=r?'✓':step;
+        mark.title='Check '+step+': '+(r?outcomes[r.outcome]+' · '+wat.format(new Date(r.logged_at))+' WAT':'Not logged');
+        mark.setAttribute('aria-label',mark.title);
+        if(r)mark.dataset.outcome=r.outcome;
+        stages.append(mark);
+      }
+      li.append(stages);
+      if(legacy&&!checks.length){const info=document.createElement('small');info.textContent='Earlier single check-in';li.append(info);}
+      list.append(li);
+    }
+    if(!groups.length){const li=document.createElement('li');li.textContent='No accounts added';list.append(li);}
+    box.append(title,p,list);
+    if(recorded.length){
+      const rewards=document.createElement('p');rewards.className='session-total';
+      rewards.textContent='Rewards shown: '+fmt(recorded.reduce((n,r)=>n+BigInt(r.reward_kobo),0n),true);
+      box.append(rewards);
+    }
+    if(complete.length){
+      const total=document.createElement('p');total.className='session-total';
+      const outcomesSeen=complete.map(g=>statusOf(g.rows.filter(r=>Number(r.checkpoint)>0).sort((a,b)=>a.checkpoint-b.checkpoint)));
+      total.textContent=(complete.length===groups.length?'Final: ':'Completed so far: ')+Object.keys(outcomes).map(x=>outcomesSeen.filter(y=>x===y).length+' '+outcomes[x].toLowerCase()).join(' · ');
+      box.append(total);
+    }
+    target.append(box);
   }
 }
 day.addEventListener('change',renderChecks);
@@ -91,7 +131,7 @@ for(const [form,path] of [['profile-form','profile'],['check-form','checkin']]){
       const b=Object.fromEntries(new FormData(e.target));
       if(path==='checkin')b.day=day.value;
       await req(path,b);if(path==='profile')e.target.elements.phone_tail.value='';
-      await refresh();update(path==='profile'?'Account label saved.':'Check-in saved to the session summary.');
+      await refresh();if(path==='checkin')reward.value='';if(path==='checkin'&&Number(b.checkpoint)<3)e.target.elements.checkpoint.value=String(Number(b.checkpoint)+1);update(path==='profile'?'Account label saved.':'Check '+b.checkpoint+' saved to the session summary.');
     },true);
   });
 }

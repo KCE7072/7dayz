@@ -78,12 +78,12 @@ export function makeServer(env=process.env,{secure=true,db=env.DATABASE_URL?new 
         const offset=Number(u.searchParams.get('offset')||0);
         if(!Number.isInteger(offset)||offset<0||offset>500000||offset%40!==0)throw new Fail(400,'Unknown history page.');
         const [aliases,latest,totals,history,profiles,checks]=await Promise.all([
-          ledger.query('SELECT account FROM ledger_balance UNION SELECT account FROM ledger_history UNION SELECT account FROM ledger_profiles UNION SELECT account FROM ledger_checkins ORDER BY account'),
+          ledger.query('SELECT account FROM ledger_balance UNION SELECT account FROM ledger_history UNION SELECT account FROM ledger_profiles UNION SELECT account FROM ledger_checkins UNION SELECT account FROM ledger_session_checks ORDER BY account'),
           ledger.query('SELECT DISTINCT ON (account) account,observed_at,cash_kobo,points_units,source FROM ledger_balance WHERE ($1::text IS NULL OR account=$1) ORDER BY account,observed_at DESC',[account]),
           ledger.query("SELECT side, count(*) FILTER(WHERE status='completed')::text AS entries, sum(amount_kobo) FILTER(WHERE status='completed')::text AS total FROM ledger_history WHERE ($1::text IS NULL OR account=$1) GROUP BY side",[account]),
           ledger.query('SELECT account,id,side,occurred_at,site_time,amount_kobo,status,source FROM ledger_history WHERE side=$1 AND ($2::text IS NULL OR account=$2) ORDER BY occurred_at DESC,account,id LIMIT 41 OFFSET $3',[side,account,offset]),
           ledger.query('SELECT account,phone_tail FROM ledger_profiles'),
-          ledger.query("SELECT account,day::text,slot,outcome,logged_at FROM ledger_checkins WHERE day BETWEEN (now() AT TIME ZONE 'Africa/Lagos')::date - 6 AND (now() AT TIME ZONE 'Africa/Lagos')::date ORDER BY day DESC,slot DESC,account")
+          ledger.query("SELECT account,day::text,slot,outcome,logged_at,checkpoint,reward_kobo FROM (SELECT account,day,slot,outcome,logged_at,0::smallint AS checkpoint,NULL::bigint AS reward_kobo FROM ledger_checkins UNION ALL SELECT account,day,slot,outcome,logged_at,checkpoint,reward_kobo FROM ledger_session_checks) AS all_checks WHERE day BETWEEN (now() AT TIME ZONE 'Africa/Lagos')::date - 6 AND (now() AT TIME ZONE 'Africa/Lagos')::date ORDER BY day DESC,slot DESC,account,checkpoint")
         ]);
         return send(res,200,{accounts:aliases.rows.map(a=>a.account),profiles:profiles.rows,checks:checks.rows,balances:latest.rows,totals:totals.rows,history:history.rows.slice(0,40),more:history.rows.length>40});
       }
@@ -94,14 +94,18 @@ export function makeServer(env=process.env,{secure=true,db=env.DATABASE_URL?new 
         return send(res,200,{ok:true});
       }
       if(req.method==='POST'&&path==='/api/checkin'){
-        const b=await body(req);let key;
+        const b=await body(req);let key,reward=null;const step=b.checkpoint??'3';
         try{
           key=alias(b.account);
           if(typeof b.day!=='string'||!/^20\d{2}-\d{2}-\d{2}$/.test(b.day))throw Error('Choose a valid session date.');
           observed(b.day+'T00:00:00+01:00');
-          if(!['14','17','20'].includes(b.slot)||!['claimed','no-claim','blocked'].includes(b.outcome))throw Error('Choose a valid session and outcome.');
+          if(!['14','17','20'].includes(b.slot)||!['1','2','3'].includes(step)||!['claimed','no-claim','blocked'].includes(b.outcome))throw Error('Choose a valid session, checkpoint and outcome.');
+          if(b.reward!==undefined&&b.reward!==''){
+            if(b.outcome!=='claimed')throw Error('Only a claimed outcome can have a displayed reward.');
+            reward=units(b.reward,true);
+          }
         }catch(e){throw new Fail(422,e.message);}
-        const r=await ledger.query("INSERT INTO ledger_checkins(account,day,slot,outcome) SELECT $1,$2,$3,$4 WHERE $2::date BETWEEN (now() AT TIME ZONE 'Africa/Lagos')::date - 6 AND (now() AT TIME ZONE 'Africa/Lagos')::date ON CONFLICT(account,day,slot) DO UPDATE SET outcome=EXCLUDED.outcome,logged_at=now()",[key,b.day,b.slot,b.outcome]);
+        const r=await ledger.query("INSERT INTO ledger_session_checks(account,day,slot,outcome,checkpoint,reward_kobo) SELECT $1,$2,$3,$4,$5,$6 WHERE $2::date BETWEEN (now() AT TIME ZONE 'Africa/Lagos')::date - 6 AND (now() AT TIME ZONE 'Africa/Lagos')::date ON CONFLICT(account,day,slot,checkpoint) DO UPDATE SET outcome=EXCLUDED.outcome,reward_kobo=EXCLUDED.reward_kobo,logged_at=now()",[key,b.day,b.slot,b.outcome,step,reward]);
         if(!r.rowCount)throw new Fail(422,'Choose a date from the past seven days.');
         return send(res,200,{ok:true});
       }

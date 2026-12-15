@@ -30,7 +30,9 @@ test('unauthorized and cross-origin ledger requests are denied',async t=>{
  assert.equal((await request('/api/profile',{account:'CR-01',phone_tail:'0042'},'http://example.invalid',cookie)).status,403);
  assert.equal((await request('/api/profile',{account:'CR-01',phone_tail:'0042'},base,cookie)).status,200);
  assert.equal((await request('/api/checkin',{account:'CR-01',day,slot:'16',outcome:'claimed'},base,cookie)).status,422);
- assert.equal((await request('/api/checkin',{account:'CR-01',day,slot:'14',outcome:'blocked'},base,cookie)).status,200);
+ assert.equal((await request('/api/checkin',{account:'CR-01',day,slot:'14',checkpoint:'4',outcome:'blocked'},base,cookie)).status,422);
+ for(const checkpoint of ['1','2','3'])assert.equal((await request('/api/checkin',{account:'CR-01',day,slot:'14',checkpoint,outcome:'blocked'},base,cookie)).status,200);
+ assert.deepEqual(calls.filter(x=>x.sql.startsWith('INSERT INTO ledger_session_checks')).map(x=>x.args[4]),['1','2','3']);
  assert.equal((await request('/api/correction',{kind:'balance',account:'CR-01',key:day+'T00:00:00+01:00',cash:'',points:'44.75'},base,cookie)).status,200);
  assert.deepEqual(calls.find(x=>x.sql.startsWith('INSERT INTO ledger_profiles')).args,['CR-01','0042']);
  assert.deepEqual(calls.find(x=>x.sql.startsWith('UPDATE ledger_balance')).args.slice(2),[null,'4475']);
