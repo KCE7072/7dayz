@@ -19,3 +19,5 @@ button{background:#171717;color:var(--gold);cursor:pointer;border:1px solid var(
 @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{display:grid;align-items:start}}
 
 #screenshot-help{color:var(--subtle);font-size:.78rem;padding-bottom:8px}.image-result{margin-top:16px}
+
+.holder-list{list-style:none;padding:0;margin:10px 0 14px}.holder-list li{min-width:0;display:grid;gap:4px;padding:9px 0;border-top:1px solid #413925;font-size:.82rem}.holder-list a{font-family:monospace}.holder-balance{color:var(--muted)}

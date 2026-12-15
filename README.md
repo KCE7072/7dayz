@@ -29,4 +29,4 @@ Phantom connects only to display the public address and can disconnect. The site
 
 ## Treasure Draw
 
-The homepage links to the public [Treasure Draw page](raffle/). It looks up published winners by token CA and never draws or pays out. The password-protected [crew dashboard](admin/) accepts a screenshot of the full token CA; its Node API uses a verified eligibility source and Postgres ledger to lock the roster, then the crew picks once and publishes after review. See [RAFFLE.md](RAFFLE.md) for setup and launch requirements.
+The homepage links to the public [Treasure Draw page](raffle/) for published winners only. In the password-protected [crew dashboard](admin/), paste a Solana token CA to inspect finalized holders and receive an automatic selection. Official 7DayZ draws save one private result per draw day, which the crew can publish separately. See [RAFFLE.md](RAFFLE.md).

@@ -32,7 +32,7 @@ test('private operations require a session; origin restrictions and logout are e
   await once(server,'listening');
   const base='http://127.0.0.1:'+server.address().port;
   const req=(path,input,token,originHeader=origin)=>fetch(base+'/v1/'+path,{method:input===undefined?'GET':'POST',headers:{Origin:originHeader,...(input===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},body:input===undefined?undefined:JSON.stringify(input)});
-  for(const action of ['prepare-screenshot','draw','publish'])assert.equal((await req(action,{})).status,401);
+  for(const action of ['scan','publish'])assert.equal((await req(action,{})).status,401);
   assert.equal((await req('draws')).status,401);
   assert.equal((await req('login',{password},null,'https://example.invalid')).status,403);
   assert.equal((await req('login',{password:'wrong'})).status,401);
@@ -43,12 +43,40 @@ test('private operations require a session; origin restrictions and logout are e
   assert.equal((await req('draws',undefined,token)).status,401);
 });
 
-test('screenshot intake rejects shortened addresses, ambiguity and mismatched official CA',async()=>{
-  const {findMint,screenshotBytes}=await import('../draw-api/screenshot.mjs');
-  assert.equal(findMint('Token CA: '+mint,mint),mint);
-  assert.throws(()=>findMint('So1111…1112',mint),/full token CA/);
-  assert.throws(()=>findMint(holderB,mint),/does not match/);
-  assert.throws(()=>findMint(mint+' '+holderB),/More than one/);
-  assert.throws(()=>screenshotBytes('data:image/png;base64,SGVsbG8='),/not a supported/);
-  assert.throws(()=>screenshotBytes('data:image/svg+xml;base64,AAAA'),/JPG or PNG/);
+test('CA scan picks the only eligible holder once and hides it until publication',async t=>{
+  let row,scans=0;
+  const ledger={async query(sql,args){
+    if(sql.includes('CREATE TABLE'))return {rows:[]};
+    if(sql.startsWith('INSERT')){
+      assert.equal(row,undefined);
+      assert.equal(args[7],holderA);
+      row={date:args[0],mint:args[1],winner:args[7],eligible:1,slot:String(args[3]),published_at:null};
+      return {rows:[row]};
+    }
+    if(sql.startsWith('UPDATE')){
+      assert.deepEqual(args,['2026-12-15',holderA]);
+      row={...row,published_at:at.toISOString()};
+      return {rows:[row]};
+    }
+    if(sql.includes('published_at IS NOT NULL'))return {rows:row?.published_at?[row]:[]};
+    return {rows:row?[row]:[]};
+  }};
+  const env={ALLOWED_ORIGINS:origin,DRAW_ADMIN_PASSWORD:password,OFFICIAL_MINT:mint,DRAW_TIME_ZONE:'Africa/Lagos',DRAW_CUTOFF:'18:00',SOLANA_RPC_URL:'https://example.invalid',DRAW_RULES_APPROVED:'yes'};
+  const server=makeApi(env,{clock:()=>at,db:ledger,scanner:async(_mint,opts)=>{
+    assert.equal(opts.official,true);assert.equal(opts.notBefore,cutoff);scans++;
+    return {holders:[{wallet:holderA,amount:'42'}],slot:123,decimals:2};
+  }});
+  server.listen(0,'127.0.0.1');t.after(()=>server.close());await once(server,'listening');
+  const base='http://127.0.0.1:'+server.address().port+'/v1/';
+  async function hit(path,{data,token}={}){
+    return fetch(base+path,{method:data?'POST':'GET',headers:{Origin:origin,...(data?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:data?JSON.stringify(data):undefined});
+  }
+  const {token}=await (await hit('login',{data:{password}})).json();
+  const resp=await hit('scan',{data:{mint},token});assert.equal(resp.status,201);
+  const scan=await resp.json();assert.equal(scan.draw.winner,holderA);assert.equal(scan.holders[0].amount,'42');
+  assert.deepEqual((await (await hit('holders?scanId='+scan.scanId+'&page=0',{token})).json()).holders,scan.holders);
+  const retry=await (await hit('scan',{data:{mint},token})).json();assert.equal(retry.draw.winner,holderA);assert.equal(scans,1);
+  assert.deepEqual((await (await hit('winners?mint='+mint)).json()).winners,[]);
+  const pub=await hit('publish',{data:{date:'2026-12-15',confirmWinner:holderA},token});assert.equal(pub.status,200);
+  assert.equal((await (await hit('winners?mint='+mint)).json()).winners[0].winner,holderA);
 });

@@ -36,25 +36,30 @@
     </section>
     <div class="grid">
       <section class="panel">
-        <span class="eyebrow">01 / Prepare</span>
-        <h2>Upload a screenshot</h2>
-        <p>Make sure the full 7DayZ token CA is visible. We read the address from the image and check eligibility separately.</p>
+        <span class="eyebrow">01 / Scan</span>
+        <h2>Current holders</h2>
+        <p>Paste a Solana token CA. For the official 7DayZ token on draw day, a complete scan automatically picks one winning wallet.</p>
         <form id="prepare-form">
-          <label for="snapshot">Token screenshot</label>
-          <input id="snapshot" type="file" accept="image/png,image/jpeg" required aria-describedby="screenshot-help">
-          <small id="screenshot-help">JPG or PNG · Up to 5 MB · One screenshot at a time</small>
-          <button class="primary" id="prepare-btn" type="submit">Read screenshot</button>
+          <label for="mint">Token contract address (CA)</label>
+          <input id="mint" required maxlength="44" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Paste the full token CA">
+          <button class="primary" type="submit">Scan holders &amp; auto-pick</button>
         </form>
-        <div id="image-result" class="record image-result" hidden>
-          <h3>Address found</h3>
-          <p><code id="image-address"></code></p>
-          <p id="image-message" role="status"></p>
+        <div id="scan-result" class="record" hidden>
+          <h3 id="scan-heading">Holder list</h3>
+          <p id="scan-summary"></p>
+          <p id="scan-message" role="status"></p>
+          <p id="preview-winner" hidden><strong>Random holder for this lookup</strong><br><code id="preview-address"></code></p>
+          <ul class="holder-list" id="holder-list"></ul>
+          <div class="actions">
+            <button id="prev-list" type="button">Previous</button>
+            <button id="next-list" type="button">Next</button>
+          </div>
         </div>
       </section>
       <section class="panel">
-        <span class="eyebrow">02 / Pick &amp; publish</span>
+        <span class="eyebrow">02 / Publish</span>
         <h2>Draw ledger</h2>
-        <p>Pick once, then review the address. It stays private until you publish it.</p>
+        <p>Review the automatically picked winner. The address stays private until you publish it.</p>
         <div id="draws"></div>
       </section>
     </div>

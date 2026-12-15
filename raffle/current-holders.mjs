@@ -26,14 +26,16 @@ function amount(s){
   return BigInt(s);
 }
 const cfg={encoding:'jsonParsed',commitment:'finalized'};
-export async function currentOwners(mint,rpc){
+export async function currentHolderSnapshot(mint,rpc){
   if(!isAddress(mint))throw Error('Paste a valid Solana token CA.');
   const mintView=await rpc('getAccountInfo',[mint,cfg]);
   let program;
-  try {checkMint(mintView.value);program=mintView.value.owner;} catch {throw Error('That address is not a Solana token mint. Paste the token CA, not the pool address.');}
+  let initialSupply;
+  try {initialSupply=amount(checkMint(mintView.value).supply);program=mintView.value.owner;} catch {throw Error('That address is not a Solana token mint. Paste the token CA, not the pool address.');}
   function complete(accounts,mintAccount,slot){
     if(!Number.isSafeInteger(slot)||slot<=0||mintAccount.owner!==program)throw Error('Incomplete snapshot');
-    const supply=amount(checkMint(mintAccount).supply),owners=new Set();
+    const mintInfo=checkMint(mintAccount),supply=amount(mintInfo.supply),owners=new Map();
+    if(accounts.length>40000)throw Error('Too many accounts');
     let total=0n;
     for(const account of accounts){
       if(!account||account.owner!==program||account.data?.parsed?.type!=='account')throw Error('Incomplete token account');
@@ -41,10 +43,12 @@ export async function currentOwners(mint,rpc){
       if(info.mint!==mint||!isAddress(info.owner))throw Error('Unexpected token account');
       const balance=amount(info.tokenAmount?.amount);
       total+=balance;
-      if(balance>0n)owners.add(info.owner);
+      if(balance>0n)owners.set(info.owner,(owners.get(info.owner)||0n)+balance);
     }
     if(supply!==total)throw Error('Incomplete token supply');
-    return {owners:[...owners],slot};
+    const decimals=Number(mintInfo.decimals??0);
+    if(!Number.isInteger(decimals)||decimals<0||decimals>255)throw Error('Invalid decimals');
+    return {holders:[...owners].map(([wallet,balance])=>({wallet,amount:String(balance)})),slot,decimals};
   }
   // The largest-accounts response is only a discovery shortcut. Pick from it
   // only when one finalized getMultipleAccounts response covers the entire supply.
@@ -62,11 +66,15 @@ export async function currentOwners(mint,rpc){
     const view=await rpc('getProgramAccounts',[program,{...cfg,filters,withContext:true}]);
     if(!Array.isArray(view.value)||new Set(view.value.map(a=>a.pubkey)).size!==view.value.length)throw Error();
     const check=await rpc('getAccountInfo',[mint,{...cfg,minContextSlot:view.context.slot}]);
-    if(check.context.slot<view.context.slot)throw Error();
+    if(check.context.slot<view.context.slot||(mintView.context?.slot??0)>view.context.slot||amount(checkMint(check.value).supply)!==initialSupply)throw Error();
     return complete(view.value.map(a=>a.account),check.value,view.context.slot);
   }catch {
     throw Error('The Solana provider couldn’t return a complete holder list for this token. No wallet was picked.');
   }
+}
+export async function currentOwners(mint,rpc){
+  const {holders,slot}=await currentHolderSnapshot(mint,rpc);
+  return {owners:holders.map(owner=>owner.wallet),slot};
 }
 export function selectWallet(owners,random=globalThis.crypto){
   const remaining=[...new Set(owners)];
