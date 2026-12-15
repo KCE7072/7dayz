@@ -5,7 +5,7 @@ import { checkMint, isAddress, roster } from '../raffle/core.mjs';
 export async function rehearsalSnapshot(rpc, mint, exportData) {
   if (!isAddress(mint)) throw Error('Invalid Solana mint address.');
   if (exportData?.mint !== mint || !Array.isArray(exportData.events) || !Array.isArray(exportData.excluded)) {
-    throw Error('The externally verified Raydium export must match the mint and include events and exclusions.');
+    throw Error('The externally verified Solana purchase export must match the mint and include events and exclusions.');
   }
   const mintResult = await rpc('getAccountInfo', [mint, { commitment:'finalized', encoding:'jsonParsed' }]);
   const info = checkMint(mintResult?.value);
@@ -46,7 +46,7 @@ export async function rehearsalSnapshot(rpc, mint, exportData) {
     if (!isAddress(event?.wallet) || !isAddress(event?.pool) ||
         typeof event.signature !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(event.signature) ||
         !Number.isSafeInteger(event.slot) || event.slot < 1) {
-      throw Error('Invalid purchase evidence. Provide wallet, Raydium pool, transaction signature and finalized slot.');
+      throw Error('Invalid purchase evidence. Provide wallet, verified liquidity pool, transaction signature and finalized slot.');
     }
     if (event.slot <= slot) buyers.push(event.wallet);
   }
@@ -62,7 +62,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const [mint, file] = process.argv.slice(2);
     const endpoint = new URL(process.env.SOLANA_RPC_URL ?? 'https://api.mainnet-beta.solana.com');
     if (endpoint.protocol !== 'https:') throw Error('Use an HTTPS mainnet Solana RPC.');
-    if (!mint || !file) throw Error('Usage: node scripts/raffle-snapshot.mjs MINT verified-raydium-buys.json');
+    if (!mint || !file) throw Error('Usage: node scripts/raffle-snapshot.mjs MINT verified-solana-buys.json');
     const raw = await readFile(file, 'utf8');
     const rpc = async (method,params) => {
       const res = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'},

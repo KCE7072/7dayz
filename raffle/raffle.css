@@ -14,5 +14,8 @@ h1,h2{font-family:Georgia,serif;line-height:1.12;margin:0}h1{font-size:clamp(2.6
 .mint-panel{margin-top:16px}.mint-panel form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;max-width:660px}
 .mint-panel label{grid-column:1/-1;font-weight:700;font-size:.9rem}.mint-panel input{min-width:0;border:1px solid #947647;background:#120e0b;color:#fff3dc;font:inherit;padding:10px 12px;border-radius:0}.mint-panel button{font-family:inherit;color:var(--gold);cursor:pointer}.mint-panel button:disabled{cursor:wait;opacity:.65}.mint-panel #mint-result:empty{display:none}
 @media(max-width:480px){.mint-panel form{grid-template-columns:1fr}.mint-panel button{justify-content:center}}
-.mint-jump{display:inline-block;margin:8px 0 0 8px;padding:5px;font-weight:700;font-size:.86rem}
-#holder-card:not([hidden]){display:block;border:1px solid #947647;background:#120e0b;margin-top:14px;padding:12px;color:var(--gold);overflow-wrap:anywhere}#holder-address{font-family:monospace}.holder-note{font-size:.85rem}
+#winner-list{display:grid;gap:8px;margin-top:12px}
+#winner-list:empty{display:none}
+.winner-record{border:1px solid #947647;background:#120e0b;padding:12px 14px;overflow-wrap:anywhere}
+.winner-record h3{font-size:.9rem;margin:0 0 5px}
+.winner-record a{font-family:monospace}

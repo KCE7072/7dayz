@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://7dayz-draw-api.onrender.com 'self'">
+<meta name="theme-color" content="#0c0f12">
+<title>Crew Control | 7DayZ</title>
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="./admin.css">
+<script type="module" src="./admin.mjs"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="../assets/7dayz-official-profile.jpg" width="44" height="44" alt=""><div><strong>7DayZ</strong><small>CREW CONTROL</small></div></div>
+  <a href="../raffle/" target="_blank" rel="noopener noreferrer">Public results ↗</a>
+</header>
+<main>
+  <section id="login" class="panel login">
+    <span class="eyebrow">Crew access only</span>
+    <h1>The Captain’s Table</h1>
+    <p>Sign in to run the Tuesday and Saturday Treasure Draws.</p>
+    <form id="login-form">
+      <label for="password">Crew password</label>
+      <input id="password" type="password" autocomplete="current-password" required maxlength="256">
+      <button class="primary" type="submit">Unlock dashboard</button>
+    </form>
+  </section>
+  <div id="dashboard" hidden>
+    <section class="hero">
+      <div><span class="eyebrow">7DayZ · Draw operations</span><h1>Treasure Draw</h1><p id="schedule">Checking the schedule…</p></div>
+      <div class="actions"><button id="refresh" type="button">Refresh ledger</button><button id="logout" type="button">Sign out</button></div>
+    </section>
+    <div class="grid">
+      <section class="panel">
+        <span class="eyebrow">01 / Prepare</span>
+        <h2>Lock the roster</h2>
+        <p>Import the verified snapshot for this draw. Each wallet that bought and still held at the cutoff gets one entry.</p>
+        <form id="prepare-form">
+          <label for="mint">Official token CA</label>
+          <input id="mint" required maxlength="44" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="Paste the official 7DayZ mint">
+          <label for="snapshot">Verified eligibility snapshot</label>
+          <input id="snapshot" type="file" accept=".json,application/json" required>
+          <label class="checkbox"><input id="reviewed" type="checkbox" required> I reviewed the complete purchase and holder data for this cutoff.</label>
+          <button class="primary" id="prepare-btn" type="submit" disabled>Lock eligibility</button>
+        </form>
+      </section>
+      <section class="panel">
+        <span class="eyebrow">02 / Pick &amp; publish</span>
+        <h2>Draw ledger</h2>
+        <p>Pick once, then review the address. It stays private until you publish it.</p>
+        <div id="draws"></div>
+      </section>
+    </div>
+  </div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+</main>
+</body>
+</html>
