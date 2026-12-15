@@ -1,32 +1,9 @@
-# 7DayZ™
+# Private Cash Rain Ledger
 
-A cinematic Solana community site built around a supplied pirate-themed visual reference. The full-width Signal Fire hero leads into the existing editorial grid, which stacks into one column on phones. Text, controls and links are real HTML; the illustrations are individual optimized WebP files, not a screenshot of the website.
+A dedicated Render web service for manually entered points, cash and deposit/withdrawal records. No AK.BET credentials, account numbers or outbound account interactions. It does not transfer funds. Every history row has a source and reconciliation status. Each account uses an alias such as CR-01. A bank/mobile-wallet identity never belongs in this tracker.
 
-## Run locally
+npm ci && npm start. Set DATABASE_URL to a dedicated TLS PostgreSQL database and LEDGER_PASSWORD to a generated value of at least 20 characters in the service environment. The database schema initializes idempotently when the app is used. Authenticated sessions are HTTP-only, origin-bound for writes, and expire after 45 minutes. Never commit either variable. /healthz checks the process only.
 
-The website is plain HTML, CSS and JavaScript. It has no runtime package install or build step. Run `python3 -m http.server 4173` from the repository root and open http://localhost:4173. Run `node --check app.js && node --check config.js` for syntax validation.
+Balances retain timestamped observations and aggregate the newest entry per account. Totals reflect only recorded completed transactions, not external lifetime totals. Confirm the account and date filters at the provider before interpreting coverage. History deduplicates by a private hashed reference supplied by the operator, or by account/type/timestamp/amount if unavailable; use a short nonsecret reference to separate otherwise identical legitimate records.
 
-For repeatable browser QA, install Playwright (`npm install --no-save playwright`) and Chromium (`npx playwright install chromium`), then run `node tests/site-qa.cjs`. Use `SITE_URL` for a deployed target, `CHROMIUM_PATH` for a specific browser, and `QA_SCREENSHOTS` for optional screenshot output. The test uses a simulated public-address-only Phantom provider; a real wallet is not required by the test.
-
-## Files and features
-
-- `index.html`: navigation, the Signal Fire hero and quick links, draw selector, roadmap, community, treasury, and FAQ.
-- `styles.css`: editorial grid, metallic gold and violet palette, artwork, and reduced-motion support.
-- `signal-fire.css`: front-page triptych, responsive typography, navigation, and quick links.
-- `app.js`: navigation and drawer, draw status, wallet state and safe link handling.
-- `config.js`: non-secret public settings. Internal paths are relative; there is no permanent production domain.
-- `assets/`: the owner-supplied Black Pearl hero image, captain, treasure chests, supplied 7DayZ token artwork, roadmap and community art, SVG favicon and locally bundled Lucide icons (license alongside). Cinzel, DM Sans and Pirata One are bundled locally with their SIL Open Font Licenses.
-- `render.yaml` and [DEPLOYMENT.md](DEPLOYMENT.md): existing Render and static ZIP paths.
-- [design-qa.md](design-qa.md): verification and limitations.
-
-## Project inputs and live readiness
-
-The homepage links directly to the official Telegram channel and has no launch countdown or announcement box. Tuesday and Saturday are planned slots, with one winner paid in SOL per draw under the planned format. The site does not conduct or verify draws. Staking rewards are on the roadmap, not live. No participation requirements, winners, treasury transactions, staking returns, token supply or allocations are asserted by the app without verification.
-
-Leave `raydiumUrl`, `tokenMint` and `treasuryAddress` blank until verified. Raydium links require a Raydium HTTPS URL. The treasury view links to the configured address on Solscan; it does not fetch or infer balances, transactions or payout history. The Telegram link is the official channel supplied by the owner. Other socials remain unavailable until official URLs exist.
-
-Phantom connects only to display the public address and can disconnect. The site neither requests signatures, transactions or seed phrases, nor runs staking or prize distribution. Do not put secrets in config files. Running a production draw or staking program requires separate documented rules, supported infrastructure and approvals. See [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md).
-
-## Treasure Draw
-
-The homepage links to the public [Treasure Draw page](raffle/) for published winners only. In the password-protected [crew dashboard](admin/), paste a Solana token CA to inspect finalized holders and receive an automatic selection. Official 7DayZ draws save one private result per draw day, which the crew can publish separately. See [RAFFLE.md](RAFFLE.md).
+A future read-only collector needs a reliably verifiable wallet history view (including confirmed dates/statuses and pagination) and account-owner authorization. Do not give this app wagering, redemption, deposit or withdrawal capabilities.

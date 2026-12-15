@@ -1,7 +1,0 @@
-services:
-  - type: web
-    name: 7dayz
-    runtime: static
-    buildCommand: echo "7DAYZ static site ready"
-    staticPublishPath: .
-    autoDeploy: true
