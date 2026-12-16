@@ -9,7 +9,7 @@ export function schedule(now,zone,cutoff){
   const delta=([h,m])=>Number(h)*60+Number(m);
   const [h,m]=cutoff.split(':');
   const elapsed=delta([parts.hour,parts.minute])-delta([h,m]);
-  return {day,weekday:parts.weekday,open:['Tue','Sat'].includes(parts.weekday)&&elapsed>=0,elapsed};
+  return {day,weekday:parts.weekday,open:parts.weekday==='Sat'&&elapsed>=0,elapsed};
 }
 export function checkRoster(snapshot, mint, day, when){
   if(!snapshot || snapshot.drawDate!==day || !Number.isSafeInteger(snapshot.cutoffUnix) || snapshot.cutoffUnix!==when ||

@@ -6,24 +6,26 @@ import {checkRoster,schedule} from '../draw-api/rules.mjs';
 const mint='So11111111111111111111111111111111111111112';
 const holderA='11111111111111111111111111111111';
 const holderB='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
-const at=new Date('2026-12-15T17:05:00Z');
-const cutoff=Date.parse('2026-12-15T17:00:00Z')/1000;
+const at=new Date('2026-12-19T17:05:00Z');
+const cutoff=Date.parse('2026-12-19T17:00:00Z')/1000;
 const password='local-only-fixture-2856';
 const origin='https://7dayz.invalid';
-const snapshot={version:1,mint,slot:123,drawDate:'2026-12-15',cutoffUnix:cutoff,sourceReference:'local fixture',coverage:'reviewed-finalized-multi-venue',buyers:[holderA,holderA],holders:[{wallet:holderA,amount:'42'},{wallet:holderB,amount:'42'}],excluded:[]};
+const snapshot={version:1,mint,slot:123,drawDate:'2026-12-19',cutoffUnix:cutoff,sourceReference:'local fixture',coverage:'reviewed-finalized-multi-venue',buyers:[holderA,holderA],holders:[{wallet:holderA,amount:'42'},{wallet:holderB,amount:'42'}],excluded:[]};
 
-test('Tuesday after cutoff opens; before, Wednesday and unset rules do not',()=>{
-  assert.deepEqual(schedule(at,'Africa/Lagos','18:00'),{day:'2026-12-15',weekday:'Tue',open:true,elapsed:5});
+test('only Saturday in the configured timezone at or after cutoff opens',()=>{
+  assert.deepEqual(schedule(at,'Africa/Lagos','18:00'),{day:'2026-12-19',weekday:'Sat',open:true,elapsed:5});
   assert.equal(schedule(at,'Africa/Lagos','19:00').open,false);
-  assert.equal(schedule(new Date('2026-12-16T18:00Z'),'Africa/Lagos','18:00').open,false);
-  assert.equal(schedule(new Date('2026-12-19T18:00Z'),'Africa/Lagos','18:00').open,true);
+  assert.equal(schedule(new Date('2026-12-19T17:00Z'),'Africa/Lagos','18:00').open,true);
+  assert.equal(schedule(new Date('2026-12-19T17:00Z'),'America/Los_Angeles','18:00').open,false);
+  assert.equal(schedule(new Date('2026-12-15T18:00Z'),'Africa/Lagos','18:00').open,false);
+  assert.equal(schedule(new Date('2026-12-20T18:00Z'),'Africa/Lagos','18:00').open,false);
 });
 test('reviewed snapshot ties the cutoff and hash to eligible buyers who hold',()=>{
-  const verified=checkRoster(snapshot,mint,'2026-12-15',cutoff);
+  const verified=checkRoster(snapshot,mint,'2026-12-19',cutoff);
   assert.deepEqual(verified.entries,[holderA]);
-  assert.equal(verified.hash,checkRoster(snapshot,mint,'2026-12-15',cutoff).hash);
-  assert.throws(()=>checkRoster({...snapshot,coverage:'partial'},mint,'2026-12-15',cutoff),/reviewed/);
-  assert.throws(()=>checkRoster(snapshot,mint,'2026-12-15',cutoff+1),/cutoff/);
+  assert.equal(verified.hash,checkRoster(snapshot,mint,'2026-12-19',cutoff).hash);
+  assert.throws(()=>checkRoster({...snapshot,coverage:'partial'},mint,'2026-12-19',cutoff),/reviewed/);
+  assert.throws(()=>checkRoster(snapshot,mint,'2026-12-19',cutoff+1),/cutoff/);
 });
 test('private operations require a session; origin restrictions and logout are enforced',async t=>{
   const server=makeApi({ALLOWED_ORIGINS:origin,DRAW_ADMIN_PASSWORD:password},{clock:()=>at,db:null});
@@ -44,7 +46,7 @@ test('private operations require a session; origin restrictions and logout are e
 });
 
 test('CA scan picks the only eligible holder once and hides it until publication',async t=>{
-  let row,scans=0;
+  let row,scans=0,now=new Date('2026-12-15T17:05:00Z');
   const ledger={async query(sql,args){
     if(sql.includes('CREATE TABLE'))return {rows:[]};
     if(sql.startsWith('INSERT')){
@@ -54,7 +56,7 @@ test('CA scan picks the only eligible holder once and hides it until publication
       return {rows:[row]};
     }
     if(sql.startsWith('UPDATE')){
-      assert.deepEqual(args,['2026-12-15',holderA,mint]);
+      assert.deepEqual(args,['2026-12-19',holderA,mint]);
       row={...row,published_at:at.toISOString()};
       return {rows:[row]};
     }
@@ -62,8 +64,9 @@ test('CA scan picks the only eligible holder once and hides it until publication
     return {rows:row?[row]:[]};
   }};
   const env={ALLOWED_ORIGINS:origin,DRAW_ADMIN_PASSWORD:password,OFFICIAL_MINT:mint,DRAW_TIME_ZONE:'Africa/Lagos',DRAW_CUTOFF:'18:00',SOLANA_RPC_URL:'https://example.invalid',DRAW_RULES_APPROVED:'yes'};
-  const server=makeApi(env,{clock:()=>at,db:ledger,scanner:async(_mint,opts)=>{
-    assert.equal(opts.official,true);assert.equal(opts.notBefore,cutoff);scans++;
+  const server=makeApi(env,{clock:()=>now,db:ledger,scanner:async(_mint,opts)=>{
+    if(now===at){assert.equal(opts.official,true);assert.equal(opts.notBefore,cutoff);scans++;}
+    else {assert.equal(opts.official,false);assert.equal(opts.notBefore,undefined);}
     return {holders:[{wallet:holderA,amount:'42'}],slot:123,decimals:2};
   }});
   server.listen(0,'127.0.0.1');t.after(()=>server.close());await once(server,'listening');
@@ -72,12 +75,21 @@ test('CA scan picks the only eligible holder once and hides it until publication
     return fetch(base+path,{method:data?'POST':'GET',headers:{Origin:origin,...(data?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:data?JSON.stringify(data):undefined});
   }
   const {token}=await (await hit('login',{data:{password}})).json();
-  const resp=await hit('scan',{data:{mint},token});assert.equal(resp.status,201);
+  const closed=await hit('scan',{data:{mint},token});
+  assert.equal(closed.status,200);
+  const lookup=await closed.json();
+  assert.match(lookup.message,/Saturdays only/);
+  assert.equal(lookup.draw,undefined);
+  assert.equal(row,undefined);
+  now=at;
+  const saturdayLogin=await hit('login',{data:{password}});
+  const {token:saturdayToken}=await saturdayLogin.json();
+  const resp=await hit('scan',{data:{mint},token:saturdayToken});assert.equal(resp.status,201);
   const scan=await resp.json();assert.equal(scan.draw.winner,holderA);assert.equal(scan.holders[0].amount,'42');
-  assert.deepEqual((await (await hit('holders?scanId='+scan.scanId+'&page=0',{token})).json()).holders,scan.holders);
-  const retry=await (await hit('scan',{data:{mint},token})).json();assert.equal(retry.draw.winner,holderA);assert.equal(scans,1);
+  assert.deepEqual((await (await hit('holders?scanId='+scan.scanId+'&page=0',{token:saturdayToken})).json()).holders,scan.holders);
+  const retry=await (await hit('scan',{data:{mint},token:saturdayToken})).json();assert.equal(retry.draw.winner,holderA);assert.equal(scans,1);
   assert.deepEqual((await (await hit('winners?mint='+mint)).json()).winners,[]);
-  const pub=await hit('publish',{data:{date:'2026-12-15',confirmWinner:holderA},token});assert.equal(pub.status,200);
+  const pub=await hit('publish',{data:{date:'2026-12-19',confirmWinner:holderA},token:saturdayToken});assert.equal(pub.status,200);
   assert.equal((await (await hit('winners?mint='+mint)).json()).winners[0].winner,holderA);
 });
 test('another token never gets an official pick or crew approval without a configured official CA',async t=>{
@@ -92,5 +104,5 @@ test('another token never gets an official pick or crew approval without a confi
   assert.match(data.message,/No winner was picked/);
   assert.equal(data.draw,undefined);
   assert.equal(data.previewWinner,undefined);
-  assert.equal((await post('publish',{date:'2026-12-15',confirmWinner:holderA},token)).status,409);
+  assert.equal((await post('publish',{date:'2026-12-19',confirmWinner:holderA},token)).status,409);
 });

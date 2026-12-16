@@ -21,7 +21,7 @@ For repeatable browser QA, install Playwright (`npm install --no-save playwright
 
 ## Project inputs and live readiness
 
-The homepage links directly to the official Telegram channel and has no launch countdown or announcement box. Tuesday and Saturday are planned slots, with one winner paid in SOL per draw under the planned format. The site does not conduct or verify draws. Staking rewards are on the roadmap, not live. No participation requirements, winners, treasury transactions, staking returns, token supply or allocations are asserted by the app without verification.
+The homepage links directly to the official Telegram channel and has no launch countdown or announcement box. Saturday is the only scheduled draw day, with one winner paid in SOL per draw under the planned format. The site does not conduct or verify draws. Staking rewards are on the roadmap, not live. No participation requirements, winners, treasury transactions, staking returns, token supply or allocations are asserted by the app without verification.
 
 Leave `raydiumUrl`, `tokenMint` and `treasuryAddress` blank until verified. Raydium links require a Raydium HTTPS URL. The treasury view links to the configured address on Solscan; it does not fetch or infer balances, transactions or payout history. The Telegram link is the official channel supplied by the owner. Other socials remain unavailable until official URLs exist.
 

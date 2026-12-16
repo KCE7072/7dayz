@@ -5,7 +5,7 @@
 - [x] Gold 7DayZ branding and cinematic pirate visual language.
 - [x] About, How to Join, Draws, Tokenomics, Stake & Earn, Roadmap, Treasury and Community sections.
 - [x] Responsive phone preview on desktop and responsive single-column mobile layout.
-- [x] Interactive Tuesday/Saturday selector.
+- [x] Saturday-only treasure calendar.
 - [x] Date-only launch countdown with exact launch time marked TBA.
 - [x] Phantom public-wallet connection without signing or transactions.
 - [x] Raydium and treasury actions remain safe until official addresses are configured.

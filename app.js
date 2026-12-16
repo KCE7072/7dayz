@@ -43,26 +43,6 @@
     });
   }
 
-  const drawCopy = {
-    tuesday: { title: "Tuesday Treasure Draw", copy: "The midweek chapter. Follow the official channel for draw announcements and results." },
-    saturday: { title: "Saturday Treasure Draw", copy: "The weekend chapter. Follow the official channel for draw announcements and results." }
-  };
-  document.querySelectorAll("[data-draw]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const selected = button.getAttribute("data-draw");
-      document.querySelectorAll("[data-draw]").forEach((item) => {
-        const active = item === button;
-        item.classList.toggle("active", active);
-        item.setAttribute("aria-pressed", String(active));
-      });
-      const content = drawCopy[selected];
-      if (content) {
-        $("draw-info-title").textContent = content.title;
-        $("draw-info-copy").textContent = content.copy;
-      }
-    });
-  });
-
   // Raydium actions remain visually present but cannot misdirect users to an unverified market.
   const raydiumUrl = (() => {
     try {

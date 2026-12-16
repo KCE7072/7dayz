@@ -133,7 +133,7 @@ export function makeApi(env=process.env,{clock=()=>new Date(),fetcher=fetch,scan
             }
             message='Winner added to the draw ledger. Approve it there to make the address public.';
           }else if(official&&mint===official){
-            message=rules?'Official draws run on Tuesdays and Saturdays after the configured start time. No winner was picked.':'Official draw setup is incomplete. No winner was picked.';
+            message=rules?'Official draws run on Saturdays only after the configured start time. No winner was picked.':'Official draw setup is incomplete. No winner was picked.';
           }else{
             message=official?'Holder lookup only. This CA is not the official 7DayZ token. No winner was picked.':'Holder lookup only. The official 7DayZ CA hasn’t been configured. No winner was picked.';
           }

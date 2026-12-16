@@ -146,9 +146,8 @@ img{max-width:100%;display:block}
 .draws-card .card-heading h2{font-size:clamp(18px,1.65vw,24px);margin:3px 0 4px}
 .draws-card .card-heading p{margin:0;color:#c7c1b6;font-size:8px;line-height:1.35}
 .ornament{color:#dba64b;font-size:12px;margin:0 4px}
-.draw-choice{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;gap:6px;margin:14px 2px 12px}
-.draw-option{min-height:89px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid rgba(207,143,255,.7);border-radius:8px;background:linear-gradient(145deg,rgba(93,31,127,.43),rgba(15,8,26,.9));color:#f5d7ff;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
-.draw-option:hover{transform:translateY(-3px)}
+.draw-choice{display:grid;grid-template-columns:1fr;align-items:center;margin:14px 2px 12px}
+.draw-option{min-height:89px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid rgba(207,143,255,.7);border-radius:8px;background:linear-gradient(145deg,rgba(93,31,127,.43),rgba(15,8,26,.9));color:#f5d7ff}
 .draw-option.active{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 0 20px rgba(184,82,255,.3)}
 .draw-option svg{width:26px;height:26px;margin-bottom:2px;color:#e8a5ff}
 .draw-option strong{font:800 13px/1.1 var(--serif)}
@@ -400,7 +399,7 @@ img{max-width:100%;display:block}
  .join-row{grid-template-columns:23px 25px 1fr;gap:7px;min-height:48px}
  .join-row p{font-size:7px}
  .draws-card{padding:16px 12px;min-height:248px}
- .draw-choice{gap:4px;margin:12px 0 10px;grid-template-columns:1fr 18px 1fr}
+ .draw-choice{margin:12px 0 10px}
  .draw-option{min-height:82px}
  .draw-option strong{font-size:11px}
  .draw-option span{font-size:7px}

@@ -55,13 +55,13 @@ const target = process.env.SITE_URL || 'http://127.0.0.1:4173/';
         await page.evaluate(()=>{window.scrollTo(0,0);document.querySelector('.dashboard-column').scrollTo(0,0);});
         if(process.env.QA_SCREENSHOTS) { await page.setViewportSize({width:width===1536?1440:390,height:width===1536?768:710}); await page.screenshot({path:process.env.QA_SCREENSHOTS+'/'+width+'.png'}); }
       }
-      await page.getByRole('button',{name:/SATURDAY/}).click();
+      assert.match(await page.locator('.draw-choice').innerText(),/SATURDAY/);
+      assert.equal(await page.locator('.draw-choice .draw-option').count(),1);
       assert.equal(await page.locator('#draw-info-title').innerText(),'Saturday Treasure Draw');
       await page.locator('#faq details summary').first().click();
       assert.equal(await page.locator('#faq details[open]').count(),1);
-      await page.locator('#wallet-connect').click(); await page.getByRole('button',{name:'Disconnect Phantom wallet'}).waitFor();
-      await page.locator('#wallet-connect').click(); await page.getByRole('button',{name:'Connect Phantom wallet'}).waitFor();
-      assert.match(await page.locator('#treasury-state').innerText(),/ADDRESS-ONLY CONNECTION/);
+      assert.equal(await page.locator('#wallet-connect').count(),0);
+      assert.match(await page.locator('#treasury-state').innerText(),/OFFICIAL TREASURY UPDATES/);
       assert.equal(await page.locator('.countdown-grid').count(),0);
       assert.match(await page.locator('.signal-art img').getAttribute('src'),/crew-galleon/);
       assert.match(await page.locator('#signal-title').innerText(),/Follow the\s+black flag\./);

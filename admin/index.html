@@ -11,7 +11,7 @@
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="./admin.css">
-<script defer src="./crew-console-v2.js"></script>
+<script defer src="./crew-console-v2.js?v=saturday"></script>
 </head>
 <body>
 <header class="top">
@@ -21,7 +21,7 @@
 <main>
   <section id="login" class="panel login">
     <div class="login-art">
-      <div class="login-art-copy"><span class="eyebrow ornament">7DayZ · Crew quarters</span><p>The Captain’s<br> Table</p><span class="login-art-note">TREASURE DRAWS · TUESDAY / SATURDAY</span></div>
+      <div class="login-art-copy"><span class="eyebrow ornament">7DayZ · Crew quarters</span><p>The Captain’s<br> Table</p><span class="login-art-note">TREASURE DRAWS · SATURDAYS ONLY</span></div>
     </div>
     <div class="login-content">
       <div class="login-seal" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="14.5"/><path d="m20 6 3.7 10.3L34 20l-10.3 3.7L20 34l-3.7-10.3L6 20l10.3-3.7L20 6Z"/><path d="m20 13 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="currentColor" stroke="none"/></svg></div>
@@ -43,7 +43,7 @@
     <section class="hero">
       <div class="hero-copy"><span class="eyebrow ornament">The Captain’s Table</span><h1>Treasure Draw</h1><p class="hero-desc">Scan the manifest. Reveal one winning wallet.</p><p id="schedule" class="schedule">Checking the schedule…</p></div>
       <div class="hero-aside">
-        <span class="voyage-note"><b>TUE / SAT</b><small>DRAW DAYS</small></span>
+        <span class="voyage-note"><b>SAT</b><small>DRAW DAY</small></span>
         <div class="actions"><button id="refresh" type="button"><span aria-hidden="true">↻</span> Refresh ledger</button><button id="logout" type="button">Sign out</button></div>
       </div>
     </section>
@@ -52,7 +52,7 @@
       <section class="panel console-panel">
         <div class="panel-top"><span class="eyebrow"><b>01</b> Holder scan</span><span class="label">SOLANA / FINALIZED</span></div>
         <h2>Current holders</h2>
-        <p>Paste a Solana token CA. For the official 7DayZ token on draw day, a complete scan automatically picks one winning wallet.</p>
+        <p>Paste a Solana token CA. For the official 7DayZ token during the Saturday draw window, a complete scan automatically picks one winning wallet.</p>
         <form id="prepare-form">
           <label for="mint">Token contract address (CA)</label>
           <input id="mint" required maxlength="44" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Paste the full token CA">

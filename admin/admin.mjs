@@ -18,7 +18,7 @@ async function request(path,input){
 }
 function button(label,handler){const el=document.createElement('button');el.type='button';el.textContent=label;el.className='primary';el.addEventListener('click',e=>run(()=>handler(e)));return el;}
 function render(s){
-  get('schedule').textContent=s.enabled?('Tuesdays & Saturdays · '+s.cutoff+' '+s.zone+' · '+(s.day.open?'Today’s draw is open':'Outside the draw window')):(s.officialMint?'Official draw schedule is not configured.':'Official 7DayZ CA not set · Holder lookup only');
+  get('schedule').textContent=s.enabled?('Saturday only · '+s.cutoff+' '+s.zone+' · '+(s.day.open?'Today’s draw is open':'Outside the draw window')):(s.officialMint?'Saturday draw time is not configured.':'Saturday draws · Official 7DayZ CA not set · Holder lookup only');
   get('draws').replaceChildren();
   if(!s.draws.length){
     const empty=document.createElement('div'),mark=document.createElement('span'),title=document.createElement('strong'),info=document.createElement('small');
