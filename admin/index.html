@@ -11,7 +11,7 @@
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="./admin.css">
-<script type="module" src="./admin.mjs"></script>
+<script defer src="./crew-console-v2.js"></script>
 </head>
 <body>
 <header class="top">
@@ -28,15 +28,15 @@
       <span class="eyebrow">Crew access</span>
       <h1>Enter the console</h1>
       <p>Sign in to run Treasure Draws and approve winners.</p>
-      <form id="login-form">
+      <form id="login-form" method="post" aria-describedby="login-status">
         <label for="password">Crew password</label>
         <div class="password-field">
-          <input id="password" type="password" autocomplete="current-password" placeholder="Enter your crew password" required maxlength="256">
-          <button id="toggle-password" type="button" aria-controls="password" aria-pressed="false">Show</button>
+          <input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="Enter your crew password" required maxlength="256">
+          <button id="toggle-password" disabled type="button" aria-controls="password" aria-pressed="false">Show</button>
         </div>
-        <button class="primary" type="submit">Unlock dashboard <span aria-hidden="true">↗</span></button>
+        <button class="primary" id="unlock-dashboard" type="submit" disabled><span id="unlock-label">Unlock dashboard</span> <span aria-hidden="true">↗</span></button>
       </form>
-      <p id="login-status" class="status" role="status"></p>
+      <p id="login-status" class="status" role="status">The sign-in controls are loading. If Unlock stays unavailable, <a href="https://7dayz.xyz/admin/">open the console in your browser</a>.</p>
     </div>
   </section>
   <div id="dashboard" hidden>
@@ -47,6 +47,7 @@
         <div class="actions"><button id="refresh" type="button"><span aria-hidden="true">↻</span> Refresh ledger</button><button id="logout" type="button">Sign out</button></div>
       </div>
     </section>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
     <div class="grid">
       <section class="panel console-panel">
         <div class="panel-top"><span class="eyebrow"><b>01</b> Holder scan</span><span class="label">SOLANA / FINALIZED</span></div>
@@ -77,7 +78,6 @@
       </section>
     </div>
   </div>
-  <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
 <footer class="footer"><span>7DayZ · The Captain’s Table</span><span>Wallet addresses only. No transactions are signed here.</span></footer>
 </body>
