@@ -12,7 +12,7 @@ function fmt(n,cash=false){
 function msg(text='',error=false){const p=$(active?'notice':'login-note');p.textContent=text;p.classList.toggle('error',error);}
 function ui(mode){active=mode;$('login').hidden=mode;$('desk').hidden=!mode;$('logout').hidden=!mode;if(!mode){state=null;edit=null;account='all';side='deposit';offset=0;labels.clear();$('manage').open=false;$('edit-form').hidden=true;$('manage-note').textContent='';$('check-summary').replaceChildren();for(const f of document.querySelectorAll('#manage form'))f.reset();for(const s of document.querySelectorAll('.account-input'))s.replaceChildren();$('edit-fields').replaceChildren();$('balances').replaceChildren();$('history').replaceChildren();$('account-view').replaceChildren(new Option('All accounts','all'));for(const k of ['cash','points','deposits','withdrawals'])$(k).textContent='—';}}
 async function req(path,data){
-  const result=await fetch('/api/'+path,{method:data===undefined?'GET':'POST',credentials:'same-origin',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(25000)});
+  const result=await fetch('/api/'+path,{method:data===undefined?'GET':'POST',credentials:'same-origin',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data),cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(path==='login'?65000:25000):undefined});
   if(result.status===401&&active)ui(false);
   const response=await result.json().catch(()=>({}));if(!result.ok)throw Error(response.error||'Could not reach the ledger.');return response;
 }
@@ -54,7 +54,35 @@ function render(data){
 async function refresh(){render(await req('ledger?'+new URLSearchParams({account,side,offset:String(offset)})));}
 let busy=false;
 async function action(fn,where){if(busy)return;busy=true;const p=where?$('manage-note'):null;const update=(s='',error=false)=>{if(!p){msg(s,error);return;}p.textContent=s;p.classList.toggle('error',error);};update();try{await fn(update);}catch(e){if(active||!p)update(e.message,true);else msg(e.message,true);}finally{busy=false;}}
-$('login-form').addEventListener('submit',e=>{e.preventDefault();action(async()=>{const fields=e.target.elements;const password=fields.password.value;fields.password.value='';await req('login',{password});ui(true);await refresh();});});
+$('login-form').addEventListener('submit',e=>{
+  e.preventDefault();action(async()=>{
+    const field=e.target.elements.password,button=$('login-submit');
+    const password=field.value.trim();if(!password)throw Error('Enter the ledger password.');
+    button.disabled=true;button.textContent='Opening…';msg('Checking your password…');
+    const waiting=setTimeout(()=>msg('The server is waking up. Please wait.'),2500);
+    try{
+      await req('login',{password});clearTimeout(waiting);field.value='';
+      ui(true);msg('Loading your saved records…');await refresh();msg();
+    }catch(e){
+      if(e.name==='TimeoutError'||e.name==='AbortError')throw Error('The server took too long. Tap Open ledger to retry.');
+      throw e;
+    }finally{clearTimeout(waiting);button.disabled=false;button.textContent='Open ledger';}
+  });
+});
+$('export-report').addEventListener('click',async()=>{
+  const button=$('export-report'),note=$('export-note'),kind=$('report-kind').value;
+  const query=new URLSearchParams({kind,account});button.disabled=true;note.textContent='Preparing report…';
+  try{
+    const response=await fetch('/api/export?'+query,{credentials:'same-origin',cache:'no-store'});
+    if(response.status===401){ui(false);msg('Sign in again to download a report.',true);return;}
+    if(!response.ok)throw Error((await response.json().catch(()=>({}))).error||'The report could not be downloaded.');
+    if(!response.headers.get('Content-Type')?.startsWith('text/csv'))throw Error('The report is not ready. Try again.');
+    const url=URL.createObjectURL(await response.blob()),link=document.createElement('a');
+    link.href=url;link.download='grind-ledger-'+kind+'.csv';document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);note.textContent='Report downloaded.';
+  }catch(e){note.textContent=e.message;}
+  finally{button.disabled=false;}
+});
 $('logout').addEventListener('click',()=>action(async()=>{await req('logout',{});ui(false);msg('Signed out.');}));
 for(const [id,path] of [['balance-form','balance'],['history-form','history']]){
   $(id).addEventListener('submit',e=>{e.preventDefault();action(async update=>{const b=Object.fromEntries(new FormData(e.target));b.at+=':00+01:00';await req(path,b);if(path==='history'){side=b.side;offset=0;}await refresh();update('Private record saved.');},true);});
@@ -194,3 +222,6 @@ $('edit-form').addEventListener('submit',e=>{
   },true);
 });
 req('ledger?account=all&side=deposit').then(v=>{ui(true);render(v);}).catch(()=>{});
+
+$('login-submit').disabled=false;
+if(!active && $('login-note').textContent==='Loading sign-in controls…')msg();

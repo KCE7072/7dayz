@@ -2,6 +2,7 @@ import {createServer} from 'node:http';
 import {createHash,createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import pg from 'pg';
+import {reportFor,reportCsv} from './reports.mjs';
 import {alias,balance,transaction,observations,units,observed} from './validate.mjs';
 const schema=await readFile(new URL('./schema.sql',import.meta.url),'utf8');
 const assets={};
@@ -70,6 +71,18 @@ export function makeServer(env=process.env,{secure=true,db=env.DATABASE_URL?new 
         sessions.delete(session);cookie(res,'',0);return send(res,200,{ok:true});
       }
       const ledger=await storage();
+      if(req.method==='GET'&&path==='/api/export'){
+        const kind=u.searchParams.get('kind')||'transactions';
+        const report=reportFor(kind);
+        if(!report)throw new Fail(400,'Choose a report type.');
+        const requested=u.searchParams.get('account')||'all';
+        let account;
+        try{account=requested==='all'?null:alias(requested);}catch(e){throw new Fail(400,e.message);}
+        const {rows}=await ledger.query(report.sql,[account]);
+        if(rows.length>5000)throw new Fail(422,'Choose one account to export up to 5,000 records.');
+        res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="grind-ledger-'+kind+'.csv"'});
+        return res.end(reportCsv(report,rows));
+      }
       if(req.method==='GET'&&path==='/api/ledger'){
         const requested=u.searchParams.get('account')||'all';
         const side=u.searchParams.get('side')||'deposit';

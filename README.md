@@ -22,3 +22,7 @@ Tap any numbered check in the dashboard to open its editable outcome and display
 ### Phone-linked balances
 Use the signed-in Ledger panel to link an existing account or add a new one by phone, then find it by the exact number. The browser never receives a stored full number; the server uses a secret-keyed lookup and retains only the masked label and lookup token. `LEDGER_PHONE_KEY` is a 32-byte random hexadecimal secret in Render; keep it stable across redeploys. Link each phone only once. No betting-site login or credentials are stored.
 For today's session, save the check outcome, displayed reward, and observed cash/points together. A correction to the same checkpoint updates the existing snapshot, and does not double-subtract fees or add to a wagering balance.
+
+### Private CSV reports
+
+In Transaction ledger, choose the account and a report type, then select **Download CSV**. Downloads include saved transaction history, balance observations, or session check-ins. They require a valid ledger session and never include full phone numbers or credentials. Kobo and hundredths of points are exported as exact integers; blank means not recorded. A report over 5,000 rows is rejected rather than silently truncated.

@@ -46,3 +46,32 @@ test('unauthorized and cross-origin ledger requests are denied',async t=>{
  assert.equal((await request('/api/logout',{},base,cookie)).status,200);
  assert.equal((await fetch(base+'/api/ledger',{headers:{cookie}})).status,401);
 });
+test('CSV reports require a session, respect account filters, and preserve privacy and precision',async t=>{
+ const password='local-report-fixture-password';
+ const at='2026-12-12T13:00:00.000Z',calls=[];
+ const db={async query(sql,args){
+   if(!args)return {rows:[]};
+   calls.push(args);
+   if(sql.includes('FROM ledger_history'))return {rows:[{account:'CR-01',side:'deposit',occurred_at:at,site_time:' =SUM(1,2)',amount_kobo:'90071992547409931',status:'completed',source:'Observed'}]};
+   if(sql.includes('FROM ledger_balance'))return {rows:[{account:'CR-01',observed_at:at,cash_kobo:null,points_units:'123',source:'Manual'}]};
+   return {rows:[{account:'CR-01',day:'2026-12-12',slot:'14',checkpoint:3,outcome:'claimed',logged_at:at,reward_kobo:'500'}]};
+ }};
+ const app=makeServer({LEDGER_PASSWORD:password},{secure:false,db});app.listen(0,'127.0.0.1');t.after(()=>app.close());await once(app,'listening');
+ const base='http://127.0.0.1:'+app.address().port;
+ assert.equal((await fetch(base+'/api/export')).status,401);assert.equal(calls.length,0);
+ const login=await fetch(base+'/api/login',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify({password})});
+ assert.equal(login.status,200);
+ const headers={cookie:login.headers.get('set-cookie').split(';')[0]};
+ const report=(query)=>fetch(base+'/api/export?'+query,{headers});
+ assert.equal((await report('kind=__proto__')).status,400);
+ assert.equal((await report('kind=balances&account=08012345678')).status,400);
+ const csv=await report('kind=transactions&account=CR-01');
+ assert.equal(csv.status,200);assert.equal(csv.headers.get('cache-control'),'no-store');
+ assert.equal(csv.headers.get('content-disposition'),'attachment; filename="grind-ledger-transactions.csv"');
+ const lines=(await csv.text()).split('\r\n');
+ assert.ok(lines[1].includes('"\' =SUM(1,2)","90071992547409931"'));
+ assert.equal(lines.length,3);
+ assert.match(await (await report('kind=balances')).text(),/"","123","Manual"/);
+ assert.match(await (await report('kind=checkins')).text(),/"14","3","claimed"/);
+ assert.deepEqual(calls,[['CR-01'],[null],[null]]);
+});
