@@ -4,8 +4,6 @@
   const $ = (id) => document.getElementById(id);
   const toastNode = $("toast");
   let toastTimer = null;
-  let provider = null;
-  let publicKey = null;
 
   function toast(message) {
     if (!toastNode) return;
@@ -87,76 +85,11 @@
   const treasuryAddress = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(rawTreasury) ? rawTreasury : "";
   const treasuryLink = document.querySelector(".explorer-link");
   if (treasuryAddress && treasuryLink) {
-    if ($("treasury-state")) $("treasury-state").textContent = "PUBLIC TREASURY ADDRESS CONFIGURED";
     treasuryLink.href = "https://solscan.io/account/" + encodeURIComponent(treasuryAddress);
     treasuryLink.target = "_blank";
     treasuryLink.rel = "noopener noreferrer";
     treasuryLink.hidden = false;
-    $("treasury-state").textContent = "PUBLIC TREASURY ADDRESS CONFIGURED";
-  }
-
-  // Phantom public-address connection only. No signatures or transactions are requested.
-  function findPhantom() {
-    if (window.phantom && window.phantom.solana && window.phantom.solana.isPhantom) return window.phantom.solana;
-    if (window.solana && window.solana.isPhantom) return window.solana;
-    return null;
-  }
-  function shortAddress(value) {
-    return value && value.length > 14 ? value.slice(0, 5) + "…" + value.slice(-5) : (value || "");
-  }
-  function renderWallet() {
-    const button = $("wallet-connect");
-    if (button) {
-      const icon = document.createElement("i");
-      icon.setAttribute("data-lucide", "wallet");
-      button.replaceChildren(icon, document.createTextNode(publicKey ? " " + shortAddress(publicKey) + " · Disconnect" : " Connect Phantom"));
-      button.setAttribute("aria-label", publicKey ? "Disconnect Phantom wallet" : "Connect Phantom wallet");
-    }
-    const status = $("treasury-state");
-    if (status && !treasuryAddress) status.textContent = publicKey ? "WALLET CONNECTED · NO TRANSACTION REQUESTED" : "ADDRESS-ONLY CONNECTION";
-    refreshIcons();
-  }
-  async function connectWallet() {
-    provider = findPhantom();
-    if (!provider) {
-      toast("Phantom was not detected. Open this page in Phantom or install the wallet.");
-      return;
-    }
-    try {
-      const result = await provider.connect();
-      publicKey = result && result.publicKey ? result.publicKey.toString() : (provider.publicKey ? provider.publicKey.toString() : "");
-      renderWallet();
-      toast("Wallet connected. No transaction or signature was requested.");
-    } catch (error) {
-      toast(error && error.code === 4001 ? "Wallet connection was cancelled." : "Could not connect Phantom. Please try again.");
-    }
-  }
-  async function disconnectWallet() {
-    try { if (provider && typeof provider.disconnect === "function") await provider.disconnect(); } catch (_) {}
-    publicKey = null;
-    renderWallet();
-    toast("Wallet disconnected.");
-  }
-  const walletButton = $("wallet-connect");
-  if (walletButton) walletButton.addEventListener("click", () => publicKey ? disconnectWallet() : connectWallet());
-  provider = findPhantom();
-  if (provider && typeof provider.on === "function") {
-    provider.on("connect", (key) => {
-      publicKey = key ? key.toString() : (provider.publicKey ? provider.publicKey.toString() : "");
-      renderWallet();
-    });
-    provider.on("accountChanged", (key) => {
-      publicKey = key ? key.toString() : null;
-      renderWallet();
-    });
-    provider.on("disconnect", () => {
-      publicKey = null;
-      renderWallet();
-    });
-    if (provider.publicKey) {
-      publicKey = provider.publicKey.toString();
-      renderWallet();
-    }
+    if ($("treasury-state")) $("treasury-state").textContent = "PUBLIC TREASURY ADDRESS CONFIGURED";
   }
 
   document.querySelectorAll(".social-disabled").forEach((link) => {
