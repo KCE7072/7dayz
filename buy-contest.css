@@ -1,0 +1,21 @@
+.buy-contest{margin:0 0 14px;padding:clamp(19px,4vw,36px);scroll-margin-top:20px;color:#f2e8d7;border-color:#b88a4a;background:radial-gradient(ellipse at 93% 0%,#44301b 0%,transparent 58%),linear-gradient(135deg,#17131b,#080d14 75%)}
+.contest-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.contest-kicker{margin:0 0 6px;color:#e6b66d;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.buy-contest h2{margin:0;color:#ffdf9b;font:800 clamp(1.8rem,4vw,3rem)/1.1 var(--serif,Georgia,serif)}
+.contest-intro{margin:10px 0 0;max-width:61ch;font-size:.94rem;line-height:1.55}
+.contest-badge{flex:none;padding:6px 9px;border:1px solid #a77b49;border-radius:999px;background:#2d221b;color:#ffe8bd;font-size:.69rem;font-weight:800;letter-spacing:.04em}
+.contest-prizes,.contest-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:19px 0 0;padding:0}
+.contest-prizes>div,.contest-steps>li{min-width:0;padding:13px;background:#131723;border:1px solid #96734980;border-radius:10px}
+.contest-prizes dt{color:#e8c895;font-size:.72rem;font-weight:700}
+.contest-prizes dd{margin:4px 0 0;color:#ffe4a8;font:800 clamp(.95rem,2.6vw,1.3rem)/1.2 var(--serif,Georgia,serif)}
+.contest-steps{counter-reset:contest-step;list-style:none;margin-top:10px}
+.contest-steps>li{counter-increment:contest-step;background:#100f17}
+.contest-steps strong{color:#ffe1a6;font-size:.9rem}
+.contest-steps strong::before{content:"0" counter(contest-step);font-size:.68rem;margin-right:8px;color:#d7ad69}
+.contest-steps p,.contest-foot p{margin:6px 0 0;color:#d9d3c9;font-size:.82rem;line-height:1.5}
+.contest-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}
+.contest-foot p{max-width:65ch;margin:0}
+.contest-foot a{display:inline-flex;align-items:center;gap:6px;flex:none;color:#ffe4a8;text-decoration:underline;text-underline-offset:3px;font-size:.8rem;font-weight:700}
+.contest-foot a svg{width:14px;height:14px}
+@media(max-width:620px){.contest-top,.contest-foot{flex-direction:column;align-items:flex-start}.contest-steps{grid-template-columns:1fr}.contest-prizes{gap:6px}.contest-prizes>div{padding:9px 7px}.contest-prizes dt{font-size:.65rem}.contest-foot a{min-height:40px}}
+@media(max-width:360px){.contest-prizes{grid-template-columns:1fr}}
