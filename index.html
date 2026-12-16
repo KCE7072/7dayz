@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./assets/fonts.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="signal-fire.css">
+  <link rel="stylesheet" href="buy-contest.css">
   <script src="config.js"></script>
   <script src="./assets/vendor/lucide.min.js" defer></script>
   <script src="app.js" defer></script>
@@ -31,7 +32,7 @@
         <strong>7DayZ<sup>™</sup></strong>
       </a>
       <nav class="signal-nav" aria-label="Main navigation">
-        <a href="#about">The Crew</a><a href="#draws">Treasure Draws</a><a href="#roadmap">Roadmap</a>
+        <a href="#about">The Crew</a><a href="#draws">Treasure Draws</a><a href="#buy-contest">Buy Contest</a><a href="#roadmap">Roadmap</a>
       </nav>
       <div class="signal-header-actions">
         <a class="signal-telegram" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Telegram <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
@@ -41,7 +42,7 @@
       </div>
       <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
         <a href="#home">Home</a><a href="#about">About</a><a href="#join">How to Join</a>
-        <a href="#draws">Draws</a><a href="#tokenomics">Tokenomics</a><a href="#staking">Staking</a><a href="#roadmap">Roadmap</a>
+        <a href="#draws">Draws</a><a href="#buy-contest">Buy Contest</a><a href="#tokenomics">Tokenomics</a><a href="#staking">Staking</a><a href="#roadmap">Roadmap</a>
         <a href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Join the Crew ↗</a>
       </nav>
     </header>
@@ -57,7 +58,7 @@
       <div class="signal-copy">
         <p class="signal-kicker">The signal is up</p>
         <h1 id="signal-title">Follow the<br>black flag.</h1>
-        <p class="signal-description">Seven days at sea. Two planned treasure draws. One crew riding out the storms on Solana.</p>
+        <p class="signal-description">Seven days at sea. A planned Saturday treasure draw. One crew riding out the storms on Solana.</p>
         <div class="signal-actions">
           <a class="signal-primary" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Join the Crew <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
           <a class="signal-secondary" href="#about">Explore 7DayZ <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v11m-4-4 4 4 4-4"/></svg></a>
@@ -73,6 +74,30 @@
     </nav>
 
     <main class="dashboard-column" id="main">
+      <section class="card buy-contest" id="buy-contest" aria-labelledby="contest-title">
+        <div class="contest-top">
+          <div>
+            <p class="contest-kicker">7DayZ · Treasury event proposal</p>
+            <h2 id="contest-title">Buy Contest</h2>
+            <p class="contest-intro">A proposed buy-and-hold contest for the crew, with a fixed prize pool paid in SOL from the dev treasury, not the liquidity pool.</p>
+          </div>
+          <span class="contest-badge">Preview · Entries closed</span>
+        </div>
+        <dl class="contest-prizes" aria-label="Proposed contest at a glance">
+          <div><dt>Proposed prize pool</dt><dd>$50 total</dd></div>
+          <div><dt>Proposed winners</dt><dd>3 wallets</dd></div>
+          <div><dt>Proposed draw day</dt><dd>Saturday only</dd></div>
+        </dl>
+        <ol class="contest-steps">
+          <li><strong>Buy</strong><p>The proposal sets a $10 minimum for purchases of 7DayZ using SOL.</p></li>
+          <li><strong>Hold</strong><p>Wallets would need to meet the minimum holding requirement when balances are recorded at the snapshot.</p></li>
+          <li><strong>Draw</strong><p>Three eligible wallets would be selected at random to split the fixed pool.</p></li>
+        </ol>
+        <div class="contest-foot">
+          <p>This preview is not an entry offer. The prize split, snapshot time, and eligibility rules are not final. Purchases made now do not register an entry.</p>
+          <a href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Official contest updates <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+      </section>
       <div class="dashboard-grid">
         <section class="card about-card" id="about">
           <div class="about-copy">
@@ -203,7 +228,7 @@
         <footer class="dashboard-footer">
           <a class="footer-brand" href="#home"><i data-lucide="crown"></i><strong>7DayZ</strong></a>
           <nav aria-label="Footer navigation">
-            <a href="#home">Home</a><a href="#about">About</a><a href="#join">How to Join</a><a href="#draws">Draws</a><a href="#tokenomics">Tokenomics</a><a href="#staking">Staking</a><a href="#roadmap">Roadmap</a>
+            <a href="#home">Home</a><a href="#about">About</a><a href="#join">How to Join</a><a href="#draws">Draws</a><a href="#buy-contest">Buy Contest</a><a href="#tokenomics">Tokenomics</a><a href="#staking">Staking</a><a href="#roadmap">Roadmap</a>
           </nav>
           <a class="footer-raydium" href="https://t.me/SevenDaysOfficialAnnouncements" target="_blank" rel="noopener noreferrer">Crew updates <i data-lucide="arrow-up-right"></i></a><a class="footer-raydium raydium-link" hidden>Raydium <i data-lucide="arrow-up-right"></i></a>
         </footer>
